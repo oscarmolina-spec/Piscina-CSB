@@ -24,7 +24,9 @@ import {
   IconClock,
   IconCreditCard,
   IconDroplets,
+  IconFlipFlop,
   IconGlobe,
+  IconGoggles,
   IconGrid,
   IconHelp,
   IconInfo,
@@ -37,8 +39,11 @@ import {
   IconSearch,
   IconShare,
   IconShield,
+  IconSwimCap,
+  IconSwimsuit,
   IconTarget,
   IconThermometer,
+  IconTowel,
   IconUser,
   IconUsers,
   IconWaves,
@@ -48,11 +53,11 @@ import {
 } from './Icons.jsx';
 
 const MOCHILA_ITEMS = [
-  { id: 'banador', Icon: IconWaves, label: 'Bañador', desc: 'Deportivo' },
-  { id: 'toalla', Icon: IconDroplets, label: 'Toalla', desc: 'O Albornoz' },
-  { id: 'gafas', Icon: IconShield, label: 'Gafas', desc: 'Ajustadas' },
-  { id: 'gorro', Icon: IconUser, label: 'Gorro', desc: 'Silicona/Lycra' },
-  { id: 'chanclas', Icon: IconCheckCircle, label: 'Chanclas', desc: 'De goma' }
+  { id: 'banador', Icon: IconSwimsuit, label: 'Bañador', desc: 'Deportivo' },
+  { id: 'toalla', Icon: IconTowel, label: 'Toalla', desc: 'O Albornoz' },
+  { id: 'gafas', Icon: IconGoggles, label: 'Gafas', desc: 'Ajustadas' },
+  { id: 'gorro', Icon: IconSwimCap, label: 'Gorro', desc: 'Silicona/Lycra' },
+  { id: 'chanclas', Icon: IconFlipFlop, label: 'Chanclas', desc: 'De goma' }
 ];
 
 const RECOGIDA_ETAPAS = [

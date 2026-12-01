@@ -1965,7 +1965,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
             <p className="font-bold text-slate-800 text-sm">{a.nombre}</p>
             {/* 🚩 CORRECCIÓN: Mostramos Actividad + Días */}
             <p className="text-[10px] text-blue-600 font-black uppercase tracking-tight">
-              {a.actividad} <span className="text-gray-400 mx-1">•</span> {a.dias || 'Día no asignado'}
+              {limpiarEmojisTexto(a.actividad)} <span className="text-gray-400 mx-1">•</span> {a.dias || 'Día no asignado'}
             </p>
           </div>
           <div className="text-right">
@@ -1994,7 +1994,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                 <p className="font-bold text-slate-800 text-sm">{a.nombre}</p>
                 {/* 🚩 CORRECCIÓN: Mostramos Actividad + Días */}
                 <p className="text-[10px] text-red-600 font-black uppercase tracking-tight">
-                  {a.actividad} <span className="text-gray-400 mx-1">•</span> {a.dias || 'Día no indicado'}
+                  {limpiarEmojisTexto(a.actividad)} <span className="text-gray-400 mx-1">•</span> {a.dias || 'Día no indicado'}
                 </p>
 
                 {/* 📅 CONTROL DE FECHAS SEGURO (NUEVO) */}
@@ -2068,8 +2068,8 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                 value={filtroGrupo} 
                 onChange={e => setFiltroGrupo(e.target.value)}
             >
-                <option value="">📂 Todos los Grupos</option>
-                {gruposUnicos.map(g => (<option key={g} value={g}>{g}</option>))}
+                <option value="">Todos los Grupos</option>
+                {gruposUnicos.map(g => (<option key={g} value={g}>{limpiarEmojisTexto(g)}</option>))}
             </select>
         </div>
 
@@ -2117,27 +2117,35 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                               
                               {a.estado === 'prueba_reservada' && (
                                 <span className="text-[8px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full font-black border border-indigo-200/40 uppercase tracking-widest leading-none shadow-sm flex items-center gap-1">
-                                  🏊‍♂️ PRUEBA NIVEL
+                                  <IconTarget className="w-2.5 h-2.5" /> PRUEBA NIVEL
                                 </span>
                               )}
 
                               {a.estado === 'baja_pendiente' && (
                                 <span className="text-[8px] bg-rose-50 text-rose-700 px-2 py-0.5 rounded-full font-black border border-rose-200/40 uppercase tracking-widest leading-none shadow-sm flex items-center gap-1">
-                                  ⚠️ BAJA PENDIENTE
+                                  <IconAlert className="w-2.5 h-2.5" /> BAJA PENDIENTE
                                 </span>
                               )}
                               
                               {a.estado === 'lista_espera' && (
                                 <span className="text-[8px] bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full font-black border border-amber-200/40 uppercase tracking-widest leading-none shadow-sm flex items-center gap-1 animate-pulse">
-                                  ⏳ EN ESPERA
+                                  <IconHourglass className="w-2.5 h-2.5" /> EN ESPERA
                                 </span>
                               )}
                             </div>
                           </div>
                         </td>
                         <td className="p-4">
-                          <div className="font-bold text-slate-700 text-sm">{a.actividad || '-'}</div>
-                          {a.dias && <div className="text-[10px] text-slate-400 mt-1 font-medium bg-slate-50 border border-slate-100 rounded px-2 py-0.5 w-fit">📅 {a.dias} | ⏰ {a.horario}</div>}
+                          <div className="font-bold text-slate-700 text-sm">{a.actividad ? limpiarEmojisTexto(a.actividad) : '-'}</div>
+                          {a.dias && (
+                            <div className="text-[10px] text-slate-500 mt-1 font-medium bg-slate-50 border border-slate-100 rounded px-2 py-0.5 w-fit inline-flex items-center gap-1.5">
+                              <IconCalendar className="w-3 h-3 text-slate-400" />
+                              <span>{a.dias}</span>
+                              <span>·</span>
+                              <IconClock className="w-3 h-3 text-slate-400" />
+                              <span>{a.horario}</span>
+                            </div>
+                          )}
                           
                           <div className="text-[10px] mt-1.5">
                             {(() => {
@@ -2220,7 +2228,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                           >
                               <td className="p-3 font-bold">
                                   {a.nombre}
-                                  <div className="text-xs font-normal opacity-75">{a.actividad}</div>
+                                  <div className="text-xs font-normal opacity-75">{limpiarEmojisTexto(a.actividad)}</div>
                                   
                                   {/* 📩 NUEVO: Fecha en la que la familia pulsó el botón */}
                                   <div className="text-[11px] text-blue-700 font-medium mt-0.5">
@@ -2395,8 +2403,8 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
 
                             {/* ACTIVIDAD */}
                             <td className="p-3">
-                                <div className="font-medium text-gray-800 uppercase text-xs">{a.actividad}</div>
-                                <div className="text-[10px] text-gray-500">📅 {a.dias} | ⏰ {a.horario}</div>
+                                <div className="font-medium text-gray-800 uppercase text-xs">{limpiarEmojisTexto(a.actividad)}</div>
+                                <div className="text-[10px] text-gray-500 inline-flex items-center gap-1.5"><IconCalendar className="w-3 h-3" /> {a.dias} · <IconClock className="w-3 h-3" /> {a.horario}</div>
                             </td>
 
                             {/* ACCIÓN */}
@@ -3553,7 +3561,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                 >
                   <option value="">+ Asignar actividad...</option>
                   {OFERTA_ACTIVIDADES.filter(act => !(miembro.gruposAsignados || []).includes(act.nombre)).map(act => (
-                    <option key={act.id} value={act.nombre}>{act.nombre}</option>
+                    <option key={act.id} value={act.nombre}>{limpiarEmojisTexto(act.nombre)}</option>
                   ))}
                 </select>
               </div>
@@ -3596,7 +3604,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
             <div key={nombreGrupo} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden text-left">
               <div className="bg-gray-50 p-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-2">
                 <h3 className="font-black text-blue-900 uppercase text-xs tracking-widest">
-                  {nombreGrupo}
+                  {limpiarEmojisTexto(nombreGrupo)}
                 </h3>
                 <div className="flex items-center gap-2">
                   <span className="bg-blue-100 text-blue-700 text-[10px] font-black px-3 py-1 rounded-full">
@@ -4366,7 +4374,7 @@ if (hijo.estado === 'inscrito') {
                   {/* CASO NUEVO: LISTA DE ESPERA */}
                   {hijo.estado === 'lista_espera' ? (
                       <div className="pr-6">
-                          <p className="font-black text-amber-900 text-base uppercase mb-2 tracking-tight">{hijo.actividad}</p>
+                          <p className="font-black text-amber-900 text-base uppercase mb-2 tracking-tight">{limpiarEmojisTexto(hijo.actividad)}</p>
                           <div className="flex flex-wrap gap-2 mb-3">
                               <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 text-[10px] font-black uppercase tracking-wide">
                                 📅 {hijo.dias}
@@ -4387,7 +4395,7 @@ if (hijo.estado === 'inscrito') {
               /* CASO: PENDIENTE DE VALIDAR (AMARILLO) */
               !estaAdmitido && hijo.estado === 'inscrito' ? (
                 <div className="text-center pr-6">
-                    <p className="font-black text-yellow-900 text-base uppercase mb-2 tracking-tight">{hijo.actividad}</p>
+                    <p className="font-black text-yellow-900 text-base uppercase mb-2 tracking-tight">{limpiarEmojisTexto(hijo.actividad)}</p>
                     
                     {/* 🚀 FECHA PREVISTA EN AMARILLO */}
                     {hijo.inicioDeseado && (
@@ -4417,7 +4425,7 @@ if (hijo.estado === 'inscrito') {
               ) : (
                 /* CASO: ADMITIDO O BAJA PENDIENTE */
                 <div className="pr-6">
-                  <p className="font-black text-slate-800 text-base uppercase mb-2 tracking-tight">{hijo.actividad}</p>
+                  <p className="font-black text-slate-800 text-base uppercase mb-2 tracking-tight">{limpiarEmojisTexto(hijo.actividad)}</p>
                   
                   {/* FECHA DE INICIO CONFIRMADA EN AZUL */}
                   {formatearFechaSegura(hijo.fechaAlta) && (
@@ -4484,7 +4492,7 @@ if (hijo.estado === 'inscrito') {
         {/* MODIFICACIÓN: Si ya tiene actividad Y días, mostramos la info. Si no, el botón. */}
         {hijo.actividad && hijo.dias ? (
             <div>
-              <p className="text-lg font-black text-orange-950 leading-tight uppercase tracking-tight">{hijo.actividad}</p>
+              <p className="text-lg font-black text-orange-950 leading-tight uppercase tracking-tight">{limpiarEmojisTexto(hijo.actividad)}</p>
               <div className="flex flex-wrap gap-2 mt-2">
                   <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 text-[10px] font-black uppercase tracking-wide">
                     📅 {hijo.dias}

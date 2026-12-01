@@ -358,3 +358,49 @@ export const IconWallet = (p) => (
     <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
   </Svg>
 );
+
+export const IconSwimsuit = (p) => (
+  <Svg {...p}>
+    <path d="M4 6h16l1 12h-6l-3-5-3 5H3L4 6Z" />
+    <line x1="4" y1="9.5" x2="20" y2="9.5" />
+    <path d="M10.5 9.5v2.5" />
+    <path d="M13.5 9.5v2.5" />
+  </Svg>
+);
+
+export const IconTowel = (p) => (
+  <Svg {...p}>
+    <line x1="3" y1="5" x2="21" y2="5" />
+    <path d="M6 5h12v14H6V5Z" />
+    <line x1="6" y1="15" x2="18" y2="15" />
+    <line x1="8" y1="19" x2="8" y2="21" />
+    <line x1="12" y1="19" x2="12" y2="21" />
+    <line x1="16" y1="19" x2="16" y2="21" />
+  </Svg>
+);
+
+export const IconGoggles = (p) => (
+  <Svg {...p}>
+    <rect x="3" y="9" width="7.5" height="6" rx="3" />
+    <rect x="13.5" y="9" width="7.5" height="6" rx="3" />
+    <path d="M10.5 12h3" />
+    <path d="M3 12H1.5" />
+    <path d="M21 12h1.5" />
+  </Svg>
+);
+
+export const IconSwimCap = (p) => (
+  <Svg {...p}>
+    <path d="M4 15a8 8 0 0 1 16 0v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5V15Z" />
+    <path d="M4 15.5h16" />
+    <path d="M9 11.5c1.5-2 4.5-2 6 0" />
+  </Svg>
+);
+
+export const IconFlipFlop = (p) => (
+  <Svg {...p}>
+    <path d="M9.5 3.5c2.8 0 5 2.4 5 6.2 0 3.2-1 5.6-1 8.1 0 1.7-1.4 2.7-3 2.7s-3-1-3-2.7c0-2.5-1-4.9-1-8.1 0-3.8 1.2-6.2 3-6.2Z" />
+    <path d="M10.5 7.5v3" />
+    <path d="M7.2 12.2 10.5 9.5l3.3 2.7" />
+  </Svg>
+);
