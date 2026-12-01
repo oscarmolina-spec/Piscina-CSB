@@ -11,16 +11,17 @@ import {
 // ==========================================
 // 🏠 LANDING PAGE (VERSIÓN COMPLETA Y DETALLADA)
 // ==========================================
-export default function LandingPage({ setView, showToast }) {
+export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTIVIDADES }) {
   const [tab, setTab] = useState('actividades');
   const [filtroEtapa, setFiltroEtapa] = useState('todos');
   const [highlightedActId, setHighlightedActId] = useState(null);
+  const actividadesVisibles = (Array.isArray(catalogo) ? catalogo : OFERTA_ACTIVIDADES).filter((a) => a.visible !== false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const actId = params.get('act');
     if (actId) {
-      const actExists = OFERTA_ACTIVIDADES.some((a) => a.id === actId);
+      const actExists = actividadesVisibles.some((a) => a.id === actId);
       if (actExists) {
         setTab('actividades');
         setFiltroEtapa('todos');
@@ -228,7 +229,7 @@ export default function LandingPage({ setView, showToast }) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-center justify-items-center">
-                {OFERTA_ACTIVIDADES.filter((act) => {
+                {actividadesVisibles.filter((act) => {
                   if (filtroEtapa === 'todos') return true;
                   if (filtroEtapa === 'infantil') return act.cursos.some((c) => c.includes('INF'));
                   if (filtroEtapa === 'primaria') return act.cursos.some((c) => c.includes('PRI'));

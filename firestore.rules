@@ -18,9 +18,10 @@ rules_version = '2';
 //   - Monitors (`isMonitor()`): Authenticated users whose `users/{uid}.role`
 //     is `'monitor'` or `'profe'` (assigned exclusively by admins).
 //   - Staff (`isStaff()`): `isAdmin() || isMonitor()`.
-//   - Public Read: Restricted strictly to the three non-PII catalog/map
-//     collections of the Extraescolares portal (`actividades_cole`,
-//     `clubes_cole`, `puntos_interes_cole`).
+//   - Public Read: Restricted strictly to non-PII catalog/map collections:
+//     `catalogo_piscina` (Piscina CSB activity card overrides) and the three
+//     Extraescolares portal collections (`actividades_cole`, `clubes_cole`,
+//     `puntos_interes_cole`).
 //   - Default Deny: All other collections and subcollections are denied.
 //
 // Collections:
@@ -48,8 +49,9 @@ rules_version = '2';
 //      - Staff-only class records.
 //   8. aforos/{slotId}
 //      - Aggregated slot capacity counters: readable by authenticated users,
-//        created by admins, decremented (`LIBERACION`) only by admins, and
-//        incremented (`RESERVA`) atomically with `students/{studentId}`.
+//        created by admins, decremented (`LIBERACION`) or capacity-adjusted
+//        (`AJUSTE_MAXIMO`) only by admins, and incremented (`RESERVA`)
+//        atomically with `students/{studentId}`.
 //   9. aforosPruebas/{slotId}
 //      - Aggregated non-PII level-test slot counters (Doc ID: `YYYY-MM-DD__HH-MM`,
 //        max 2 per 5-minute slot): readable by authenticated users, created/updated
@@ -58,7 +60,10 @@ rules_version = '2';
 //  10. observacionesAdministracion/{notaId}
 //      - Private monthly admin notes (Doc ID: `${alumnoId}__${mes}`), strictly
 //        accessible and writable only by admins (`isAdmin()`).
-//  11. actividades_cole/{docId}, clubes_cole/{docId}, puntos_interes_cole/{docId}
+//  11. catalogo_piscina/{actId}
+//      - Admin-editable activity card overrides for Piscina CSB (9 whitelisted
+//        activity IDs); publicly readable for LandingPage, admin-managed.
+//  12. actividades_cole/{docId}, clubes_cole/{docId}, puntos_interes_cole/{docId}
 //      - Public catalog and campus map for Portal Extraescolares CSB; admin-managed.
 //
 // ===============================================================
@@ -220,8 +225,12 @@ service cloud.firestore {
         (s.size() == 1 || reservedSlot(s[1], studentId, data.actividadId));
     }
 
-    // Official OFERTA_ACTIVIDADES fee schedule (1-day vs 2-day pack).
-    function validActivityPrice(actId, precio, numSlots) {
+    function catalogoPiscinaPath(actId) {
+      return /databases/$(database)/documents/catalogo_piscina/$(actId);
+    }
+
+    // Official OFERTA_ACTIVIDADES fallback fee schedule (1-day vs 2-day pack).
+    function defaultActivityPrice(actId, precio, numSlots) {
       return (actId == 'chapoteo' && numSlots == 1 && precio == '45€') ||
         (actId == 'primaria_1615' &&
           ((numSlots == 1 && precio == '45€') || (numSlots == 2 && precio == '65€'))) ||
@@ -231,6 +240,24 @@ service cloud.firestore {
           ((numSlots == 1 && precio == '45€') || (numSlots == 2 && precio == '60€'))) ||
         (actId == 'nado_libre' &&
           ((numSlots == 1 && precio == '25€') || (numSlots == 2 && precio == '35€')));
+    }
+
+    function validActivityPriceFromOverride(actId, precio, numSlots) {
+      let cfg = get(catalogoPiscinaPath(actId)).data;
+      return (numSlots == 1 &&
+          (('precio1Dia' in cfg && cfg.precio1Dia is string && cfg.precio1Dia.size() > 0)
+            ? precio == cfg.precio1Dia
+            : defaultActivityPrice(actId, precio, numSlots))) ||
+        (numSlots == 2 &&
+          (('precio2Dias' in cfg && cfg.precio2Dias is string && cfg.precio2Dias.size() > 0)
+            ? precio == cfg.precio2Dias
+            : defaultActivityPrice(actId, precio, numSlots)));
+    }
+
+    function validActivityPrice(actId, precio, numSlots) {
+      return exists(catalogoPiscinaPath(actId))
+        ? validActivityPriceFromOverride(actId, precio, numSlots)
+        : defaultActivityPrice(actId, precio, numSlots);
     }
 
     // Validates price during family self-enrollment.
@@ -659,6 +686,55 @@ service cloud.firestore {
         );
     }
 
+    function isValidAdminAforoMaximoUpdate(d) {
+      return d.diff(resource.data).affectedKeys().hasOnly([
+          'maximo', 'lastActorUid', 'lastOperation', 'updatedAt'
+        ]) &&
+        d.maximo is int &&
+        d.maximo >= 1 &&
+        d.maximo <= 60 &&
+        d.ocupados == resource.data.ocupados &&
+        d.temporada == resource.data.temporada &&
+        d.actividadId == resource.data.actividadId &&
+        d.segmento == resource.data.segmento &&
+        d.dia == resource.data.dia &&
+        d.horario == resource.data.horario &&
+        d.lastActorUid == request.auth.uid &&
+        d.lastOperation == 'AJUSTE_MAXIMO' &&
+        d.updatedAt is timestamp;
+    }
+
+    function isValidCatalogoPiscinaOverride(actId, d) {
+      return actId in [
+          'chapoteo', 'primaria_1615', 'primaria_123_tarde', 'primaria_456_tarde',
+          'waterpolo', 'aquagym', 'adultos', 'eso_bach', 'nado_libre'
+        ] &&
+        hasOnlyAllowedFields(d, [
+          'nombre', 'descripcion', 'aviso', 'diasResumen', 'precioResumen',
+          'alumnosMax', 'minAlumnos', 'requierePrueba', 'visible',
+          'precio1Dia', 'precio2Dias', 'opciones', 'updatedAt', 'updatedBy'
+        ]) &&
+        hasRequiredFields(d, [
+          'nombre', 'descripcion', 'diasResumen', 'precioResumen',
+          'alumnosMax', 'minAlumnos', 'requierePrueba', 'visible',
+          'opciones', 'updatedAt', 'updatedBy'
+        ]) &&
+        isNonEmptyString(d.nombre, 140) &&
+        d.descripcion is string && d.descripcion.size() <= 2000 &&
+        isOptionalString(d, 'aviso', 400) &&
+        isNonEmptyString(d.diasResumen, 60) &&
+        isNonEmptyString(d.precioResumen, 60) &&
+        d.alumnosMax is int && d.alumnosMax >= 1 && d.alumnosMax <= 60 &&
+        d.minAlumnos is int && d.minAlumnos >= 1 && d.minAlumnos <= d.alumnosMax &&
+        d.requierePrueba is bool &&
+        d.visible is bool &&
+        isOptionalString(d, 'precio1Dia', 20) &&
+        isOptionalString(d, 'precio2Dias', 20) &&
+        d.opciones is list && d.opciones.size() >= 1 && d.opciones.size() <= 20 &&
+        d.updatedAt is timestamp &&
+        isNonEmptyString(d.updatedBy, 160);
+    }
+
     function isStudentOwnerData(stu) {
       return stu.parentId == request.auth.uid ||
         ('user' in stu && stu.user == request.auth.uid);
@@ -955,8 +1031,12 @@ service cloud.firestore {
 
       // Las reservas y bajas solo pueden variar el contador en una unidad.
       // Se admite ocupados > maximo únicamente si ya existía ese exceso histórico;
-      // nunca se permite aumentarlo.
-      allow update: if isAuthenticated() && isValidAforoUpdate(slotId);
+      // nunca se permite aumentarlo. Administración puede ajustar `maximo`
+      // de forma aislada (`AJUSTE_MAXIMO`) sin alterar `ocupados`.
+      allow update: if isAuthenticated() && (
+        isValidAforoUpdate(slotId) ||
+        (isAdmin() && isValidAdminAforoMaximoUpdate(request.resource.data))
+      );
 
       allow delete: if false;
     }
@@ -975,6 +1055,14 @@ service cloud.firestore {
     match /observacionesAdministracion/{notaId} {
       allow read, delete: if isAdmin();
       allow create, update: if isAdmin() && isValidObservacionAdmin(request.resource.data);
+    }
+
+    // Overrides administrables de las tarjetas de actividades de Piscina CSB.
+    // Lectura pública para LandingPage (sin PII); escritura y restauración exclusivas de administración.
+    match /catalogo_piscina/{actId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidCatalogoPiscinaOverride(actId, request.resource.data);
+      allow delete: if isAdmin();
     }
 
     // ===============================================================

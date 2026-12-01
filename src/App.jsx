@@ -5,12 +5,16 @@ import ComunicacionesPanel from './ComunicacionesPanel.jsx';
 import { planificarBajaFamiliar } from './bajaFamilia.js';
 import { prepararExportacion } from './exportacionMensual.js';
 import LandingPage from './LandingPage.jsx';
+import CatalogoAdminPanel from './CatalogoAdminPanel.jsx';
+import { aplicarOverridesCatalogo } from './catalogoOverrides.js';
 import {
   CAPACIDAD_POR_HUECO,
   IMG_ESCUDO,
   LISTA_CURSOS,
-  OFERTA_ACTIVIDADES
+  OFERTA_ACTIVIDADES as OFERTA_ACTIVIDADES_BASE
 } from './catalogo.js';
+
+let OFERTA_ACTIVIDADES = OFERTA_ACTIVIDADES_BASE;
 import {
   parsePrecioACentimos,
   normalizarFechaFirestore,
@@ -128,7 +132,9 @@ const obtenerActividadIdAlumno = (alumno = {}) => {
   if (alumno.actividadId && OFERTA_ACTIVIDADES.some(a => a.id === alumno.actividadId)) return alumno.actividadId;
   const nombre = String(alumno.actividad || '').toLowerCase();
   if (!nombre.trim()) return '';
-  return OFERTA_ACTIVIDADES.find(a => nombre.includes(a.nombre.toLowerCase()) || a.nombre.toLowerCase().includes(nombre))?.id || '';
+  return OFERTA_ACTIVIDADES.find(a => nombre.includes(a.nombre.toLowerCase()) || a.nombre.toLowerCase().includes(nombre))?.id
+    || OFERTA_ACTIVIDADES_BASE.find(a => nombre.includes(a.nombre.toLowerCase()) || a.nombre.toLowerCase().includes(nombre))?.id
+    || '';
 };
 
 const obtenerSegmentoAforo = (actividadId, curso = '') => {
@@ -574,7 +580,7 @@ const enviarAvisoTraslado = async (email, nombre, anterior, nuevo) => {
 // ==========================================
 // 🛡️ ADMIN DASHBOARD (PANEL DE GESTIÓN)
 // ==========================================
-const AdminDashboard = ({ userRole, logout, userEmail }) => {
+const AdminDashboard = ({ userRole, logout, userEmail, catalogoActivo = OFERTA_ACTIVIDADES }) => {
   const emailNormalizado = (userEmail || '').toLowerCase().trim();
 
   // --- 1. ESTADOS ---
@@ -1552,10 +1558,10 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
 
 {/* PESTAÑAS AJUSTADAS ESTILO CHIPS FLOTANTES GLASSMORPHIC */}
 <div className="flex gap-2 p-1.5 mb-8 overflow-x-auto scrollbar-hide bg-white/80 backdrop-blur-md border border-gray-100 rounded-2xl sticky top-2 z-40 shadow-sm">
-  {['mis_clases', 'global', 'ocupacion', 'pruebas', 'espera', 'prevision', 'bajas', 'rentabilidad', 'equipo', 'avisos', 'correos'].map(t => {
+  {['mis_clases', 'global', 'ocupacion', 'pruebas', 'espera', 'prevision', 'bajas', 'rentabilidad', 'tarjetas', 'equipo', 'avisos', 'correos'].map(t => {
      if (t === 'mis_clases' && !esPersonalMonitor && !datosMonitor) return null;
      if (t === 'correos' && !puedeGestionarTodo) return null;
-     if ((t === 'equipo' || t === 'bajas' || t === 'prevision' || t === 'rentabilidad') && userRole !== 'admin') return null;
+     if ((t === 'equipo' || t === 'bajas' || t === 'prevision' || t === 'rentabilidad' || t === 'tarjetas') && userRole !== 'admin') return null;
      
      let count = 0; 
      if (t === 'pruebas') count = listadoPruebas.length; 
@@ -1587,6 +1593,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
   {t === 'prevision' && '📈'} 
   {t === 'bajas' && '📉'}
   {t === 'rentabilidad' && '💰'}
+  {t === 'tarjetas' && '🏷️'}
   {t === 'equipo' && '🛡️'}
   {t === 'avisos' && '📢'}
   {t === 'correos' && '✉️'}
@@ -1599,6 +1606,7 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
    t === 'espera' ? 'ESPERA' : 
    t === 'prevision' ? 'PREVISIÓN' : 
    t === 'rentabilidad' ? 'RENTABILIDAD' :
+   t === 'tarjetas' ? 'TARJETAS' :
    t === 'mis_clases' ? 'MIS CLASES' :
    t.toUpperCase()}
 </span>
@@ -1635,6 +1643,9 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
      )}
      {tab === 'correos' && puedeGestionarTodo && <ComunicacionesPanel
        alumnos={alumnos} padres={padres} userEmail={emailNormalizado} showToast={showToast}
+     />}
+     {tab === 'tarjetas' && userRole === 'admin' && <CatalogoAdminPanel
+       catalogoActivo={catalogoActivo} userEmail={emailNormalizado} showToast={showToast}
      />}
      {/* 📊 MATRIZ DE OCUPACIÓN DIARIA (INTELIGENTE TEMPORADA OCTUBRE) */}
 {tab === 'ocupacion' && (
@@ -3964,7 +3975,7 @@ const cambiarFecha = async (campo, e) => {
 // ==========================================
 // 👨‍👩‍👧‍👦 DASHBOARD FAMILIAS (VERSIÓN FINAL ARREGLADA)
 // ==========================================
-const Dashboard = ({ user, misHijos, logout }) => {
+const Dashboard = ({ user, misHijos, logout, catalogoActivo = OFERTA_ACTIVIDADES }) => {
   const [showForm, setShowForm] = useState(false);
   const [alumnoSeleccionado, setAlumnoSeleccionado] = useState(null);
   const [alumnoEditar, setAlumnoEditar] = useState(null);
@@ -4480,7 +4491,8 @@ if (hijo.estado === 'inscrito') {
           alumno={alumnoEnVivo} 
           close={() => setModoModal(null)} 
           onRequirePrueba={alTerminarPrueba} 
-          user={user} 
+          user={user}
+          catalogo={catalogoActivo}
         />
       )}
     </div>
@@ -4652,7 +4664,7 @@ const FormularioHijo = ({ close, user, alumnoAEditar = null }) => {
 // ==========================================
 // 📝 MODAL INSCRIPCIÓN (SOLUCIÓN DEFINITIVA CHECKBOX)
 // ==========================================
-const PantallaInscripcion = ({ alumno, close, onRequirePrueba, user }) => {
+const PantallaInscripcion = ({ alumno, close, onRequirePrueba, user, catalogo = OFERTA_ACTIVIDADES }) => {
   // 1. ESTADOS
   const [datosAlumno, setDatosAlumno] = useState({ 
     nombre: alumno.nombre, 
@@ -4671,8 +4683,8 @@ const PantallaInscripcion = ({ alumno, close, onRequirePrueba, user }) => {
   // Estado visual para que se pinte verde/gris
   const [aceptaNormasVisual, setAceptaNormasVisual] = useState(alumno.aceptaNormas === true);
 
-  // Filtramos las actividades (Asegúrate de tener OFERTA_ACTIVIDADES importado o definido)
-  const actividadesDisponibles = OFERTA_ACTIVIDADES.filter((act) => act.cursos.includes(datosAlumno.curso));
+  // Filtramos las actividades visibles y válidas para el curso del alumno
+  const actividadesDisponibles = catalogo.filter((act) => act.visible !== false && act.cursos.includes(datosAlumno.curso));
 
   // Función para cambiar el checkbox de forma segura
   const toggleNormas = () => {
@@ -5839,6 +5851,23 @@ function AppContent() {
   
   // Este se queda porque es solo para esta pantalla
   const [misHijos, setMisHijos] = useState([]);
+  const [catalogoActivo, setCatalogoActivo] = useState(OFERTA_ACTIVIDADES_BASE);
+
+  // Escuchamos en tiempo real las personalizaciones de las tarjetas de actividades
+  useEffect(() => {
+    const unsubscribe = onSnapshot(collection(db, 'catalogo_piscina'), (snapshot) => {
+      const overrides = {};
+      snapshot.forEach((d) => { overrides[d.id] = d.data(); });
+      const siguiente = aplicarOverridesCatalogo(OFERTA_ACTIVIDADES_BASE, overrides);
+      OFERTA_ACTIVIDADES = siguiente;
+      setCatalogoActivo(siguiente);
+    }, (error) => {
+      console.warn('No se pudieron cargar personalizaciones del catálogo, usando valores por defecto:', error);
+      OFERTA_ACTIVIDADES = OFERTA_ACTIVIDADES_BASE;
+      setCatalogoActivo(OFERTA_ACTIVIDADES_BASE);
+    });
+    return () => unsubscribe();
+  }, []);
 
   // Escuchamos en tiempo real la lista de hijos cuando el usuario es del tipo familiar
   useEffect(() => {
@@ -5913,10 +5942,10 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
-      {view === 'landing' && <LandingPage setView={setView} showToast={showToast} />}
+      {view === 'landing' && <LandingPage setView={setView} showToast={showToast} catalogo={catalogoActivo} />}
       {view === 'login' && <Login setView={setView} />}
-      {view === 'dashboard' && <Dashboard user={user} misHijos={misHijos} logout={() => signOut(auth)} />}
-      {view === 'admin' && <AdminDashboard userRole={userRole} userEmail={user?.email?.toLowerCase()} logout={() => signOut(auth)} />}
+      {view === 'dashboard' && <Dashboard user={user} misHijos={misHijos} logout={() => signOut(auth)} catalogoActivo={catalogoActivo} />}
+      {view === 'admin' && <AdminDashboard userRole={userRole} userEmail={user?.email?.toLowerCase()} logout={() => signOut(auth)} catalogoActivo={catalogoActivo} />}
       {view !== 'admin' && (
         <Suspense fallback={null}>
           <VoiceAssistant showToast={showToast} />
