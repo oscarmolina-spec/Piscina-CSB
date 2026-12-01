@@ -469,13 +469,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
         <div className="relative z-20 text-center px-4 py-12 max-w-5xl mx-auto flex flex-col items-center">
           <img
             src={IMG_ESCUDO_BLANCO}
-            className="h-20 md:h-24 mx-auto mb-5 drop-shadow-2xl object-contain max-w-[85vw]"
+            className="h-24 sm:h-28 md:h-32 mx-auto mb-6 drop-shadow-2xl object-contain max-w-[88vw]"
             alt="Escudo Colegio San Buenaventura"
           />
-
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] font-black uppercase tracking-[0.2em] text-sky-100 mb-4">
-            🏊‍♂️ Escuela de Natación · Curso Activo
-          </span>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black mb-3 text-white leading-[1.08] tracking-tight drop-shadow-lg">
             Natación Colegio <br />
