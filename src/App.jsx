@@ -8,6 +8,13 @@ import LandingPage from './LandingPage.jsx';
 import CatalogoAdminPanel from './CatalogoAdminPanel.jsx';
 import { aplicarOverridesCatalogo } from './catalogoOverrides.js';
 import {
+  abrirJustificanteAlumno,
+  construirEventoClaseIcs,
+  construirEventoPruebaNivelIcs,
+  descargarArchivoIcs,
+  formatearFechaSegura
+} from './calendarioFamilia.js';
+import {
   CAPACIDAD_POR_HUECO,
   IMG_ESCUDO,
   LISTA_CURSOS,
@@ -3590,7 +3597,13 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                       <div>
                         <p className="font-bold text-gray-800">{al.nombre}</p>
                         <p className="text-[10px] text-gray-400 font-black uppercase tracking-tighter">
-                          {al.curso} {al.letra} | {al.tipo === 'interno' ? '🏫 COLEGIO' : '🌍 EXTERNO'}
+                          {al.curso} {al.letra}
+                          {(() => {
+                            const tipoAl = al.tipo || padres[al.parentId]?.tipo;
+                            if (tipoAl === 'interno') return ' | 🏫 COLEGIO';
+                            if (tipoAl === 'externo') return ' | 🌍 EXTERNO';
+                            return '';
+                          })()}
                         </p>
                       </div>
                       <div className="flex gap-2">
@@ -3975,7 +3988,7 @@ const cambiarFecha = async (campo, e) => {
 // ==========================================
 // 👨‍👩‍👧‍👦 DASHBOARD FAMILIAS (VERSIÓN FINAL ARREGLADA)
 // ==========================================
-const Dashboard = ({ user, misHijos, logout, catalogoActivo = OFERTA_ACTIVIDADES }) => {
+const Dashboard = ({ user, misHijos, logout, catalogoActivo = OFERTA_ACTIVIDADES, actividadPreseleccionadaId = '', onClearActividadPreseleccionada }) => {
   const [showForm, setShowForm] = useState(false);
   const [alumnoSeleccionado, setAlumnoSeleccionado] = useState(null);
   const [alumnoEditar, setAlumnoEditar] = useState(null);
@@ -4117,10 +4130,67 @@ const handleUpdatePassword = async () => {
 
       {avisos.length > 0 && (<div className="mb-6 space-y-2">{avisos.map(aviso => (<div key={aviso.id} className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded shadow-sm text-yellow-800 font-medium flex items-center gap-3"><span className="text-2xl">📢</span><span>{aviso.texto}</span></div>))}</div>)}
 
+      {(() => {
+        const inscritosActivos = misHijos.filter(h => h.estado === 'inscrito' || h.estado === 'baja_pendiente');
+        const totalCentimos = inscritosActivos.reduce((acc, h) => acc + (parsePrecioACentimos(h.precio) || 0), 0);
+        const actividadPreCandidata = actividadPreseleccionadaId
+          ? catalogoActivo.find(a => a.id === actividadPreseleccionadaId && a.visible !== false)
+          : null;
+        const actividadPre = actividadPreCandidata && (
+          misHijos.length === 0 ||
+          misHijos.some(h => actividadPreCandidata.cursos.includes(h.curso))
+        )
+          ? actividadPreCandidata
+          : null;
+        if (inscritosActivos.length === 0 && !actividadPre) return null;
+        return (
+          <div className="mb-6 space-y-3">
+            {actividadPre && (
+              <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                <div className="text-left">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-blue-600">⭐ Actividad seleccionada desde portada</p>
+                  <p className="text-sm font-black text-blue-950">{actividadPre.nombre}</p>
+                  <p className="text-xs text-blue-700">Pulsa «Inscribir» en el perfil de tu hijo/a (o crea uno nuevo) y la verás destacada en primer lugar.</p>
+                </div>
+                {typeof onClearActividadPreseleccionada === 'function' && (
+                  <button
+                    type="button"
+                    onClick={onClearActividadPreseleccionada}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-xs font-bold text-blue-700 hover:bg-blue-100"
+                  >
+                    Ocultar
+                  </button>
+                )}
+              </div>
+            )}
+            {inscritosActivos.length > 0 && (
+              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3 text-left">
+                  <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">👨‍👩‍👧‍👦</div>
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resumen familiar activo</p>
+                    <p className="text-sm font-black text-slate-800">
+                      {inscritosActivos.length} {inscritosActivos.length === 1 ? 'inscripción activa' : 'inscripciones activas'}
+                    </p>
+                  </div>
+                </div>
+                {totalCentimos > 0 && (
+                  <div className="text-right">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Cuota mensual estimada</p>
+                    <p className="text-xl font-black text-blue-700">{(totalCentimos / 100).toFixed(totalCentimos % 100 === 0 ? 0 : 2)}€</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       <div className="grid gap-6 md:grid-cols-2 mb-8">
       {misHijos.map((hijo) => {
           // 1. LÓGICA DE ESTADO
-          const esInfantil = (hijo.curso || '').toUpperCase().includes('INFANTIL');
+          const cursoUpper = (hijo.curso || '').toUpperCase();
+          const esInfantil = ['INF3', 'INF4', 'INF5'].includes(cursoUpper) || cursoUpper.includes('INFANTIL');
           
           // --- 1. LÓGICA DE ADMISIÓN ACTUALIZADA ---
 // ¿Tiene plaza real? (Si el admin validó, si es infantil, O si tú pulsaste el nuevo botón de CONFIRMAR)
@@ -4324,10 +4394,10 @@ if (hijo.estado === 'inscrito') {
                   <p className="font-black text-slate-800 text-base uppercase mb-2 tracking-tight">{hijo.actividad}</p>
                   
                   {/* 🚀 FECHA DE INICIO CONFIRMADA EN AZUL */}
-                  {hijo.fechaAlta && (
+                  {formatearFechaSegura(hijo.fechaAlta) && (
                     <div className="mb-2.5">
                       <span className="bg-blue-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm inline-flex items-center gap-1 uppercase tracking-wide">
-                        🚀 Inicio: {hijo.fechaAlta.split('T')[0].split('-').reverse().join('/')}
+                        🚀 Inicio: {formatearFechaSegura(hijo.fechaAlta)}
                       </span>
                     </div>
                   )}
@@ -4346,6 +4416,34 @@ if (hijo.estado === 'inscrito') {
                   {estaAdmitido && hijo.estado === 'inscrito' && (
                     <p className="text-green-600 font-bold text-[10px] mt-2.5 uppercase tracking-wider flex items-center gap-1"><span>✅</span> Plaza Confirmada</p>
                   )}
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {hijo.estado === 'inscrito' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ics = construirEventoClaseIcs(hijo);
+                          if (ics && descargarArchivoIcs(ics, `natacion-${(hijo.nombre || 'alumno').toLowerCase().replace(/\s+/g, '-')}.ics`)) {
+                            showToast('📅 Evento semanal descargado. Ábrelo para guardarlo en tu calendario.', 'success');
+                          } else {
+                            showToast('No se pudo generar el evento de calendario para este horario.', 'warning');
+                          }
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 text-[11px] font-black transition shadow-sm"
+                      >
+                        📅 Añadir al calendario
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const ok = abrirJustificanteAlumno(hijo, user?.email || '');
+                        if (!ok) showToast('Permite las ventanas emergentes para abrir el justificante imprimible.', 'warning');
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-[11px] font-black transition shadow-sm"
+                    >
+                      📄 Justificante
+                    </button>
+                  </div>
                 </div>
               )}
               </div>
@@ -4400,6 +4498,22 @@ if (hijo.estado === 'inscrito') {
             Cita Confirmada
           </span>
         </div>
+        {(hijo.citaFecha || hijo.citaId) && (
+          <button
+            type="button"
+            onClick={() => {
+              const ics = construirEventoPruebaNivelIcs(hijo);
+              if (ics && descargarArchivoIcs(ics, `prueba-nivel-${(hijo.nombre || 'alumno').toLowerCase().replace(/\s+/g, '-')}.ics`)) {
+                showToast('📅 Cita de prueba descargada para tu calendario.', 'success');
+              } else {
+                showToast('No se pudo generar la cita de calendario.', 'warning');
+              }
+            }}
+            className="mt-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[10px] font-black transition"
+          >
+            📅 Guardar cita en calendario
+          </button>
+        )}
       </div>
     ) : (
       /* El botón rojo solo sale si el estado NO es reserva Y NO hay citaNivel */
@@ -4493,6 +4607,7 @@ if (hijo.estado === 'inscrito') {
           onRequirePrueba={alTerminarPrueba} 
           user={user}
           catalogo={catalogoActivo}
+          actividadPreseleccionadaId={actividadPreseleccionadaId}
         />
       )}
     </div>
@@ -4664,7 +4779,7 @@ const FormularioHijo = ({ close, user, alumnoAEditar = null }) => {
 // ==========================================
 // 📝 MODAL INSCRIPCIÓN (SOLUCIÓN DEFINITIVA CHECKBOX)
 // ==========================================
-const PantallaInscripcion = ({ alumno, close, onRequirePrueba, user, catalogo = OFERTA_ACTIVIDADES }) => {
+const PantallaInscripcion = ({ alumno, close, onRequirePrueba, user, catalogo = OFERTA_ACTIVIDADES, actividadPreseleccionadaId = '' }) => {
   // 1. ESTADOS
   const [datosAlumno, setDatosAlumno] = useState({ 
     nombre: alumno.nombre, 
@@ -4683,8 +4798,10 @@ const PantallaInscripcion = ({ alumno, close, onRequirePrueba, user, catalogo = 
   // Estado visual para que se pinte verde/gris
   const [aceptaNormasVisual, setAceptaNormasVisual] = useState(alumno.aceptaNormas === true);
 
-  // Filtramos las actividades visibles y válidas para el curso del alumno
-  const actividadesDisponibles = catalogo.filter((act) => act.visible !== false && act.cursos.includes(datosAlumno.curso));
+  // Filtramos las actividades visibles y válidas para el curso del alumno (destacando primero la preseleccionada desde portada)
+  const actividadesDisponibles = catalogo
+    .filter((act) => act.visible !== false && act.cursos.includes(datosAlumno.curso))
+    .sort((a, b) => (a.id === actividadPreseleccionadaId ? -1 : b.id === actividadPreseleccionadaId ? 1 : 0));
 
   // Función para cambiar el checkbox de forma segura
   const toggleNormas = () => {
@@ -5007,12 +5124,21 @@ return (
                 </div>
             ) : (
                 <div className="space-y-4">
-{actividadesDisponibles.map(act => (
-    <div key={act.id} className="border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition bg-white group">
+{actividadesDisponibles.map(act => {
+    const esPreseleccionada = Boolean(actividadPreseleccionadaId && act.id === actividadPreseleccionadaId);
+    return (
+    <div key={act.id} className={`border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition bg-white group ${esPreseleccionada ? 'ring-2 ring-blue-500 border-blue-400' : ''}`}>
         
         {/* Header de la actividad */}
-        <div className="bg-gray-50 p-3 border-b flex justify-between items-center group-hover:bg-blue-50 transition">
-            <h5 className="font-bold text-blue-900 text-lg">{act.nombre}</h5>
+        <div className={`p-3 border-b flex flex-wrap justify-between items-center gap-2 transition ${esPreseleccionada ? 'bg-blue-50' : 'bg-gray-50 group-hover:bg-blue-50'}`}>
+            <div className="flex flex-wrap items-center gap-2">
+                <h5 className="font-bold text-blue-900 text-lg">{act.nombre}</h5>
+                {esPreseleccionada && (
+                    <span className="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">
+                        ⭐ Elegida en portada
+                    </span>
+                )}
+            </div>
             {act.requierePrueba && (
                 <span className="bg-orange-100 text-orange-800 text-[10px] font-bold px-2 py-1 rounded border border-orange-200 uppercase tracking-wide">
                     Requiere Prueba
@@ -5083,7 +5209,8 @@ return (
             })}
         </div>
     </div>
-))}
+    );
+})}
                 </div>
             )}
         </div>
@@ -5852,6 +5979,7 @@ function AppContent() {
   // Este se queda porque es solo para esta pantalla
   const [misHijos, setMisHijos] = useState([]);
   const [catalogoActivo, setCatalogoActivo] = useState(OFERTA_ACTIVIDADES_BASE);
+  const [actividadPreseleccionadaId, setActividadPreseleccionadaId] = useState('');
 
   // Escuchamos en tiempo real las personalizaciones de las tarjetas de actividades
   useEffect(() => {
@@ -5933,6 +6061,7 @@ function AppContent() {
       } else {
         // Si no hay usuario (logout)
         setUser(null);
+        setActividadPreseleccionadaId('');
         setView('landing');
       }
     });
@@ -5942,13 +6071,29 @@ function AppContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900">
-      {view === 'landing' && <LandingPage setView={setView} showToast={showToast} catalogo={catalogoActivo} />}
+      {view === 'landing' && (
+        <LandingPage
+          setView={setView}
+          showToast={showToast}
+          catalogo={catalogoActivo}
+          onSelectActivity={setActividadPreseleccionadaId}
+        />
+      )}
       {view === 'login' && <Login setView={setView} />}
-      {view === 'dashboard' && <Dashboard user={user} misHijos={misHijos} logout={() => signOut(auth)} catalogoActivo={catalogoActivo} />}
+      {view === 'dashboard' && (
+        <Dashboard
+          user={user}
+          misHijos={misHijos}
+          logout={() => signOut(auth)}
+          catalogoActivo={catalogoActivo}
+          actividadPreseleccionadaId={actividadPreseleccionadaId}
+          onClearActividadPreseleccionada={() => setActividadPreseleccionadaId('')}
+        />
+      )}
       {view === 'admin' && <AdminDashboard userRole={userRole} userEmail={user?.email?.toLowerCase()} logout={() => signOut(auth)} catalogoActivo={catalogoActivo} />}
       {view !== 'admin' && (
         <Suspense fallback={null}>
-          <VoiceAssistant showToast={showToast} />
+          <VoiceAssistant showToast={showToast} catalogo={catalogoActivo} />
         </Suspense>
       )}
     </div>

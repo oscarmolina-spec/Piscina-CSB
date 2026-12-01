@@ -174,7 +174,7 @@ function normalizarBusqueda(texto = '') {
     .toLowerCase();
 }
 
-export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTIVIDADES }) {
+export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTIVIDADES, onSelectActivity }) {
   const [tab, setTab] = useState('actividades');
   const [filtroEtapa, setFiltroEtapa] = useState('todos');
   const [cursoSeleccionado, setCursoSeleccionado] = useState('');
@@ -512,7 +512,10 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
           <div className="flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onClick={() => setView('login')}
+              onClick={() => {
+                if (typeof onSelectActivity === 'function') onSelectActivity('');
+                setView('login');
+              }}
               className="bg-white text-blue-950 px-7 py-3.5 rounded-full font-black text-sm md:text-base hover:bg-sky-50 transition shadow-xl transform hover:scale-105 active:scale-95 flex items-center gap-2"
             >
               <span>Acceder al Área Privada</span>
@@ -646,7 +649,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                       {[
                         { id: 'todas', label: 'Todas' },
                         { id: '1dia', label: '1 día' },
-                        { id: '2dias', label: 'Pack 2 días' }
+                        { id: '2dias', label: '2 días' }
                       ].map((f) => (
                         <button
                           key={f.id}
@@ -821,7 +824,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                     const etiquetaPrecio = modoTarifa === '1dia'
                       ? 'Cuota 1 día / mes'
                       : modoTarifa === '2dias'
-                        ? 'Pack 2 días / mes'
+                        ? 'Cuota 2 días / mes'
                         : 'Cuota mensual';
                     const abierto = Boolean(horariosAbiertos[act.id]);
 
@@ -829,7 +832,10 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                       <div
                         key={act.id}
                         id={`card-${act.id}`}
-                        onClick={() => setView('login')}
+                        onClick={() => {
+                          if (typeof onSelectActivity === 'function') onSelectActivity(act.id);
+                          setView('login');
+                        }}
                         className={`bg-white rounded-3xl shadow-md overflow-hidden border flex flex-col hover:shadow-2xl transition-all duration-300 group cursor-pointer transform hover:-translate-y-1 ${
                           highlightedActId === act.id
                             ? 'ring-4 ring-blue-500 border-blue-500 scale-[1.02] shadow-2xl z-10'
@@ -930,7 +936,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                                   modoTarifa === '2dias' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
                                 }`}
                               >
-                                ⭐ Pack 2 días ({precios.precio2Dias})
+                                ⭐ 2 días ({precios.precio2Dias})
                               </button>
                             </div>
                           )}
@@ -1607,7 +1613,10 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 <div className="flex flex-wrap justify-center gap-2.5 shrink-0">
                   <button
                     type="button"
-                    onClick={() => setView('login')}
+                    onClick={() => {
+                      if (typeof onSelectActivity === 'function') onSelectActivity('');
+                      setView('login');
+                    }}
                     className="px-6 py-3 rounded-2xl bg-white text-blue-900 font-black text-xs sm:text-sm hover:bg-sky-50 transition shadow-lg"
                   >
                     Empezar inscripción →

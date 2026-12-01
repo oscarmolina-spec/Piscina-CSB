@@ -1,10 +1,16 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { OFERTA_ACTIVIDADES } from './catalogo.js';
+import { obtenerDuracionActividad } from './landingHelpers.js';
 
 // ==========================================
 // 🎙️ COMPONENTE ASISTENTE DE VOZ CSB (CASTELLANO es-ES)
 // ==========================================
-export default function VoiceAssistant({ showToast }) {
+export default function VoiceAssistant({ showToast, catalogo = OFERTA_ACTIVIDADES }) {
   const [open, setOpen] = useState(false);
+  const catalogoRef = useRef(catalogo);
+  useEffect(() => {
+    catalogoRef.current = Array.isArray(catalogo) && catalogo.length > 0 ? catalogo : OFERTA_ACTIVIDADES;
+  }, [catalogo]);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [transcript, setTranscript] = useState('');
@@ -160,46 +166,44 @@ export default function VoiceAssistant({ showToast }) {
 
   const responderPregunta = (query) => {
     const q = query.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const lista = (catalogoRef.current || OFERTA_ACTIVIDADES).filter((a) => a.visible !== false);
+    const buscar = (id) => lista.find((a) => a.id === id);
+    const horariosDetallados = (act) => {
+      const opciones = Array.isArray(act?.opciones) ? act.opciones : [];
+      const distintos = Array.from(new Set(opciones.map((o) => o?.horario).filter(Boolean)));
+      if (distintos.length <= 1) return distintos[0] || '';
+      const porHorario = new Map();
+      for (const op of opciones) {
+        if (!op?.horario) continue;
+        const limpio = String(op.dias || '').replace(/\[[^\]]+\]\s*/g, '').trim();
+        const prev = porHorario.get(op.horario) || [];
+        if (limpio && !prev.includes(limpio)) prev.push(limpio);
+        porHorario.set(op.horario, prev);
+      }
+      return Array.from(porHorario.entries())
+        .map(([h, ds]) => `${ds.join(' / ')}: ${h}`)
+        .join(' · ');
+    };
+    const resumirAct = (act) => {
+      if (!act) return '';
+      const dur = obtenerDuracionActividad(act);
+      const horarios = horariosDetallados(act);
+      const pruebaTxt = act.requierePrueba ? 'Requiere prueba de nivel previa.' : 'No requiere prueba de nivel.';
+      return `${act.nombre}\n• Días y horarios: ${horarios || act.diasResumen}${dur ? ` (${dur})` : ''}\n• Cuota: ${act.precioResumen}/mes\n• ${pruebaTxt}`;
+    };
 
-    if (q.includes('aquagym') || q.includes('agua gym') || q.includes('gimnasia acuatic')) {
-      return '💧 **Aquagym (+16 años)**:\n• Horarios: Lunes y Miércoles o Martes y Jueves de 17:30 a 18:15.\n• Precios: Pack 2 días a 50€/mes o 1 día suelto a 37€/mes.\n• No requiere prueba de nivel previa.';
-    }
-
-    if (q.includes('horario') || q.includes('dias') || q.includes('turnos') || q.includes('cuando')) {
-      if (q.includes('chapoteo') || q.includes('infantil') || q.includes('peque')) {
-        return '👶 **Chapoteo (Infantil 3-5 años)**:\nDe Lunes a Viernes a las 16:00 (duración 45 min). Mínimo 2 días a la semana.';
-      }
-      if (q.includes('primaria')) {
-        return '🏊 **Natación Primaria**:\n• Turno salida del cole: 16:15 a 17:15.\n• Turno de tarde: 17:30 a 18:00 (30 min). Packs L/X o M/J, o días sueltos.';
-      }
-      if (q.includes('waterpolo')) {
-        return '🤽‍♂️ **Waterpolo (3º-6º Primaria)**:\nDe Lunes a Viernes de 17:30 a 18:30 (1 hora). Pack 2 días a 60€/mes o 1 día suelto a 45€/mes.';
-      }
-      if (q.includes('eso') || q.includes('bach') || q.includes('adolescent')) {
-        return '🎓 **ESO y Bachillerato**:\nLunes y Miércoles de 18:30 a 19:00 o Viernes al mediodía de 14:15 a 15:00.';
-      }
-      if (q.includes('adulto')) {
-        return '👨‍👩‍👧 **Adultos**:\nLunes, Miércoles y Viernes a las 18:00 o Martes y Jueves a las 18:30.';
-      }
-      if (q.includes('nado libre') || q.includes('libre')) {
-        return '⏱️ **Nado Libre Independiente**:\nDe Lunes a Viernes de 18:30 a 19:00. 35€/mes pack 2 días o 25€/mes 1 día suelto.';
-      }
-      return '📅 **Resumen de Horarios principales**:\n• Chapoteo: 16:00h\n• Primaria: 16:15h y 17:30h\n• Waterpolo: 17:30h\n• Aquagym: 17:30h (L/X y M/J)\n• Adultos: 18:00h y 18:30h\n• ESO/Bach: 18:30h (Viernes 14:15h)\n¿De qué actividad deseas saber más?';
-    }
-
-    if (q.includes('precio') || q.includes('cuota') || q.includes('cuanto cuesta') || q.includes('vale') || q.includes('tarifa') || q.includes('descuento')) {
-      return '💰 **Tarifas Oficiales de Piscina**:\n• **Packs de 2 días/semana**: 50€/mes (Aquagym, Adultos, Primaria tarde), 60€/mes (Waterpolo) o 65€/mes (Primaria 16:15).\n• **1 día suelto/semana**: 37€/mes (Aquagym, Adultos, Primaria) o 45€/mes (Waterpolo / Primaria 16:15).\nTodos los cobros son mensuales.';
-    }
-
-    if (q.includes('gorro') || q.includes('chancla') || q.includes('ropa') || q.includes('llevar') || q.includes('material') || q.includes('norma') || q.includes('calzado') || q.includes('vestuar')) {
+    // 1. Primero intenciones temáticas específicas (para que "¿Qué material llevo a Infantil?" no caiga en Chapoteo)
+    if (q.includes('gorro') || q.includes('chancla') || q.includes('ropa') || q.includes('llevar') || q.includes('llevo') || q.includes('material') || q.includes('norma') || q.includes('calzado') || q.includes('vestuar')) {
       if (q.includes('vestuar') || q.includes('padre') || q.includes('acceso') || q.includes('acompan')) {
-        return '🚪 **Acceso a Vestuarios**:\nLas familias solo pueden acceder al vestuario para ayudar a cambiarse en **Chapoteo** e **Infantil/1º-3º Primaria**. En el resto de edades los alumnos acceden de forma autónoma.';
+        return '🚪 **Acceso a Vestuarios**:\nEl acceso de adultos está limitado por seguridad y autonomía. Los alumnos de Primaria deben cambiarse solos; en Infantil les ayudan los monitores y solo se permite asistencia familiar mínima si es imprescindible.';
       }
-      return '🧢 **Material y Normativa Obligatoria**:\n1. Gorro de natación (silicona o tela).\n2. Chancletas de agua de uso exclusivo para vestuarios.\n3. Bañador deportivo y toalla/albornoz.\n⛔ **Prohibido estricto**: Calzado de calle en la zona de playa de la piscina.';
+      return '🧢 **Material y Normativa Obligatoria**:\n1. Bañador deportivo y toalla o albornoz.\n2. Gorro de natación (silicona o lycra).\n3. Gafas ajustadas y chanclas de goma de uso exclusivo para vestuarios.\n⛔ **Prohibido**: Calzado de calle en la zona de playa de la piscina.';
     }
 
     if (q.includes('prueba') || q.includes('nivel') || q.includes('evalua') || q.includes('cita')) {
-      return '🧪 **Pruebas de Nivel**:\n• **Obligatorias previa inscripción**: Primaria (1º-6º) y ESO/Bachillerato.\n• **No requieren prueba**: Chapoteo, Aquagym, Waterpolo, Adultos y Nado Libre.\nPuedes reservar tu cita de prueba de nivel directamente desde el botón azul del inicio.';
+      const conPrueba = lista.filter((a) => a.requierePrueba).map((a) => a.nombre).join(', ');
+      const sinPrueba = lista.filter((a) => !a.requierePrueba).map((a) => a.nombre).join(', ');
+      return `🎯 **Pruebas de Nivel**:\n• **Requieren prueba previa**: ${conPrueba || 'Primaria y ESO/Bachillerato'}.\n• **Sin prueba de nivel**: ${sinPrueba || 'Chapoteo, Waterpolo, Aquagym, Adultos y Nado Libre'}.\nPuedes reservar tu cita directamente desde el Área Privada.`;
     }
 
     if (q.includes('baja') || q.includes('cancelar') || q.includes('reserva') || q.includes('octubre')) {
@@ -209,8 +213,56 @@ export default function VoiceAssistant({ showToast }) {
       return '📆 **Renovaciones de Octubre**:\nLas plazas confirmadas se mantienen reservadas automáticamente para el inicio de curso escolar el 1 de Octubre.';
     }
 
-    if (q.includes('donde') || q.includes('direccion') || q.includes('ubicacion') || q.includes('colegio') || q.includes('contacto') || q.includes('telefono')) {
+    if (q.includes('donde') || q.includes('direccion') || q.includes('ubicacion') || q.includes('contacto') || q.includes('telefono') || q.includes('llegar')) {
       return '📍 **Colegio San Buenaventura CSB**:\nCalle de El Greco, 16, 28011 Madrid. Las clases de natación se realizan en el vaso de la piscina cubierta del colegio.';
+    }
+
+    // 2. Consultas por actividad concreta (incluyendo horarios reales de act.opciones)
+    if (q.includes('aquagym') || q.includes('agua gym') || q.includes('gimnasia acuatic')) {
+      return resumirAct(buscar('aquagym')) || '💧 Actualmente Aquagym no figura visible en el catálogo activo.';
+    }
+
+    if (q.includes('chapoteo') || q.includes('infantil') || q.includes('peque')) {
+      return resumirAct(buscar('chapoteo')) || '👶 Actualmente Chapoteo Infantil no figura visible en el catálogo activo.';
+    }
+
+    if (q.includes('waterpolo')) {
+      return resumirAct(buscar('waterpolo')) || '🤽‍♂️ Actualmente Waterpolo no figura visible en el catálogo activo.';
+    }
+
+    if (q.includes('nado libre') || q.includes('libre')) {
+      return resumirAct(buscar('nado_libre')) || '🏊‍♂️ Actualmente Nado Libre no figura visible en el catálogo activo.';
+    }
+
+    if (q.includes('eso') || q.includes('bach') || q.includes('adolescent')) {
+      return resumirAct(buscar('eso_bach')) || '🎓 Actualmente ESO y Bachillerato no figura visible en el catálogo activo.';
+    }
+
+    if (q.includes('adulto')) {
+      return resumirAct(buscar('adultos')) || '👨‍👩‍👧 Actualmente Adultos no figura visible en el catálogo activo.';
+    }
+
+    if (q.includes('primaria')) {
+      const primarias = lista.filter((a) => a.id.includes('primaria'));
+      if (primarias.length > 0) {
+        return `🏊 **Natación Primaria**:\n${primarias.map((a) => {
+          const h = horariosDetallados(a);
+          const dur = obtenerDuracionActividad(a);
+          return `• ${a.nombre}: ${h || a.diasResumen}${dur ? ` (${dur})` : ''} — ${a.precioResumen}/mes`;
+        }).join('\n')}\n• Requiere prueba de nivel previa.`;
+      }
+    }
+
+    // 3. Consultas generales de horarios y precios
+    if (q.includes('horario') || q.includes('hora') || q.includes('dias') || q.includes('turnos') || q.includes('cuando')) {
+      return `📅 **Resumen de Actividades y Horarios**:\n${lista.map((a) => {
+        const h = horariosDetallados(a);
+        return `• ${a.nombre} (${h || a.diasResumen})`;
+      }).join('\n')}\n¿De qué actividad deseas saber más?`;
+    }
+
+    if (q.includes('precio') || q.includes('cuota') || q.includes('cuanto cuesta') || q.includes('vale') || q.includes('tarifa') || q.includes('descuento')) {
+      return `💰 **Cuotas Mensuales Actualizadas (sin matrícula)**:\n${lista.map((a) => `• ${a.nombre}: ${a.precioResumen}/mes`).join('\n')}\nTodos los cobros son mensuales.`;
     }
 
     return '😊 Puedo ayudarte con cualquier información de la piscina. ¿Te gustaría saber sobre **horarios**, **precios**, **normativa de gorros/chancletas** o **pruebas de nivel**?';
