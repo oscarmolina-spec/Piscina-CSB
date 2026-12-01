@@ -118,7 +118,7 @@ export function construirEventoClaseIcs(hijo = {}, fechaReferencia = new Date())
   const byDay = dias.map((d) => d.byday).join(',');
   const serieKey = normalizar(`${hijo.actividadId || hijo.actividad || 'natacion'}-${byDay}-${hijo.horario || ''}`).replace(/[^a-z0-9]+/g, '-');
   const uid = `clase-${hijo.id || 'alumno'}-${serieKey}@piscina-csb.local`;
-  const summary = `🏊 ${hijo.actividad || 'Natación CSB'} (${hijo.nombre || 'Alumno'})`;
+  const summary = `${hijo.actividad || 'Natación CSB'} (${hijo.nombre || 'Alumno'})`;
   const description = `Actividad: ${hijo.actividad || ''}\nAlumno: ${hijo.nombre || ''}\nDías: ${hijo.dias || ''}\nHorario: ${hijo.horario || ''}\nRecuerda traer bañador, gorro, gafas, chanclas y toalla.`;
 
   return [
@@ -165,7 +165,7 @@ export function construirEventoPruebaNivelIcs(hijo = {}, fechaReferencia = new D
   const dtStart = new Date(Number(mFecha[1]), Number(mFecha[2]) - 1, Number(mFecha[3]), Number(mHora[1]), Number(mHora[2]), 0);
   const dtEnd = new Date(dtStart.getTime() + 15 * 60 * 1000);
   const uid = `prueba-${hijo.id || 'alumno'}-${dtStart.getTime()}@piscina-csb.local`;
-  const summary = `🎯 Prueba de Nivel Natación CSB (${hijo.nombre || 'Alumno'})`;
+  const summary = `Prueba de Nivel Natación CSB (${hijo.nombre || 'Alumno'})`;
   const description = `Prueba de nivel para ${hijo.nombre || ''}.\nActividad preseleccionada: ${hijo.actividad || 'Natación CSB'}.\nTraer bañador, gorro, gafas, chanclas y toalla.`;
 
   return [
@@ -273,7 +273,7 @@ export function construirHtmlJustificante(hijo = {}, userEmail = '') {
     </div>
   </div>
   <div class="actions">
-    <button class="btn" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
   </div>
 </body>
 </html>`;

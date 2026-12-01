@@ -13,6 +13,16 @@ import {
 import { auth, db } from './firebase';
 import { OFERTA_ACTIVIDADES } from './catalogo.js';
 import { extraerPreciosPorDias, prepararPayloadOverride } from './catalogoOverrides.js';
+import {
+  IconAlert,
+  IconCalendar,
+  IconEye,
+  IconSave,
+  IconTag,
+  IconTarget,
+  IconUsers,
+  limpiarEmojisTexto
+} from './Icons.jsx';
 
 function crearBorrador(act) {
   return {
@@ -182,7 +192,7 @@ export default function CatalogoAdminPanel({ catalogoActivo, userEmail, showToas
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
-            <span>🏷️</span> Editor de Tarjetas de Actividades
+            <IconTag className="w-5 h-5 text-blue-600" /> Editor de Tarjetas de Actividades
           </h2>
           <p className="text-xs text-slate-500 mt-1">
             Edita títulos, descripciones, avisos, aforos, precios y horarios en tiempo real. Las inscripciones existentes, rentabilidad y traslados siguen intactos.
@@ -220,7 +230,7 @@ export default function CatalogoAdminPanel({ catalogoActivo, userEmail, showToas
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="font-extrabold text-sm leading-snug">{act.nombre}</div>
+                  <div className="font-extrabold text-sm leading-snug">{limpiarEmojisTexto(act.nombre)}</div>
                   <span className={`text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${
                     activa ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
                   }`}>
@@ -230,9 +240,9 @@ export default function CatalogoAdminPanel({ catalogoActivo, userEmail, showToas
                 <div className={`mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-bold ${
                   activa ? 'text-blue-100' : 'text-slate-500'
                 }`}>
-                  <span>📅 {act.diasResumen}</span>
+                  <span className="inline-flex items-center gap-1"><IconCalendar className="w-3 h-3" /> {act.diasResumen}</span>
                   <span>•</span>
-                  <span>👥 Máx. {act.alumnosMax}</span>
+                  <span className="inline-flex items-center gap-1"><IconUsers className="w-3 h-3" /> Máx. {act.alumnosMax}</span>
                   {act.esPersonalizada && (
                     <span className={`px-2 py-0.5 rounded-full ${
                       activa ? 'bg-white text-blue-700' : 'bg-indigo-100 text-indigo-700'
@@ -277,9 +287,10 @@ export default function CatalogoAdminPanel({ catalogoActivo, userEmail, showToas
                 <button
                   type="submit"
                   disabled={guardando || restaurando}
-                  className="px-5 py-2 rounded-xl text-xs font-black bg-blue-600 text-white hover:bg-blue-700 shadow-sm disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-blue-600 text-white hover:bg-blue-700 shadow-sm disabled:opacity-50 inline-flex items-center gap-1.5"
                 >
-                  {guardando ? 'Guardando…' : '💾 Guardar cambios'}
+                  <IconSave className="w-3.5 h-3.5" />
+                  <span>{guardando ? 'Guardando…' : 'Guardar cambios'}</span>
                 </button>
               </div>
             </div>
@@ -477,8 +488,8 @@ export default function CatalogoAdminPanel({ catalogoActivo, userEmail, showToas
 
           {/* Vista previa en directo estilo LandingPage */}
           <div className="bg-slate-100/80 rounded-2xl border border-slate-200 p-5 space-y-3">
-            <div className="text-[11px] font-black uppercase tracking-wider text-slate-500">
-              👁️ Vista previa de la tarjeta en portada
+            <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 inline-flex items-center gap-1.5">
+              <IconEye className="w-4 h-4" /> Vista previa de la tarjeta en portada
             </div>
             <div className={`bg-white rounded-3xl shadow-md border border-slate-200 overflow-hidden max-w-md ${!draft.visible ? 'opacity-60' : ''}`}>
               <div className="bg-gradient-to-br from-blue-600 to-indigo-700 p-5 text-white">
@@ -487,25 +498,26 @@ export default function CatalogoAdminPanel({ catalogoActivo, userEmail, showToas
                     {selectedAct.cursos?.join(', ')}
                   </span>
                   {draft.requierePrueba && (
-                    <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-amber-950 px-2.5 py-1 rounded-full">
-                      🎯 Requiere Prueba
+                    <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-amber-400 text-amber-950 px-2.5 py-1 rounded-full">
+                      <IconTarget className="w-3 h-3" /> Requiere Prueba
                     </span>
                   )}
                 </div>
-                <h4 className="text-lg font-black leading-tight">{draft.nombre || 'Sin título'}</h4>
+                <h4 className="text-lg font-black leading-tight">{limpiarEmojisTexto(draft.nombre) || 'Sin título'}</h4>
               </div>
               <div className="p-5 space-y-4">
                 <div className="flex flex-wrap gap-2 text-xs font-bold text-slate-600">
-                  <span className="bg-slate-100 px-2.5 py-1 rounded-lg">📅 {draft.diasResumen || '—'}</span>
-                  <span className="bg-slate-100 px-2.5 py-1 rounded-lg">👥 Máx. {draft.alumnosMax || '—'}</span>
+                  <span className="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg"><IconCalendar className="w-3.5 h-3.5" /> {draft.diasResumen || '—'}</span>
+                  <span className="inline-flex items-center gap-1 bg-slate-100 px-2.5 py-1 rounded-lg"><IconUsers className="w-3.5 h-3.5" /> Máx. {draft.alumnosMax || '—'}</span>
                   <span className="bg-slate-100 px-2.5 py-1 rounded-lg">Mín. {draft.minAlumnos || '—'}</span>
                 </div>
                 <p className="text-xs text-slate-600 whitespace-pre-line leading-relaxed">
-                  {draft.descripcion}
+                  {limpiarEmojisTexto(draft.descripcion)}
                 </p>
                 {draft.aviso && (
-                  <div className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
-                    ⚠️ {draft.aviso}
+                  <div className="text-[11px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
+                    <IconAlert className="w-4 h-4 text-amber-600 mt-0.5" />
+                    <span>{limpiarEmojisTexto(draft.aviso)}</span>
                   </div>
                 )}
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between">

@@ -14,19 +14,51 @@ import {
   obtenerPreciosInteractivos,
   soportaFrecuencia
 } from './landingHelpers.js';
+import {
+  IconAlert,
+  IconBackpack,
+  IconBuilding,
+  IconCalendar,
+  IconCheck,
+  IconCheckCircle,
+  IconClock,
+  IconCreditCard,
+  IconDroplets,
+  IconGlobe,
+  IconGrid,
+  IconHelp,
+  IconInfo,
+  IconMail,
+  IconMap,
+  IconMapPin,
+  IconPhone,
+  IconPlay,
+  IconRefresh,
+  IconSearch,
+  IconShare,
+  IconShield,
+  IconTarget,
+  IconThermometer,
+  IconUser,
+  IconUsers,
+  IconWaves,
+  IconWind,
+  IconZoomIn,
+  limpiarEmojisTexto
+} from './Icons.jsx';
 
 const MOCHILA_ITEMS = [
-  { id: 'banador', icon: '🩲', label: 'Bañador', desc: 'Deportivo' },
-  { id: 'toalla', icon: '🧣', label: 'Toalla', desc: 'O Albornoz' },
-  { id: 'gafas', icon: '🥽', label: 'Gafas', desc: 'Ajustadas' },
-  { id: 'gorro', icon: '🧢', label: 'Gorro', desc: 'Silicona/Lycra' },
-  { id: 'chanclas', icon: '🩴', label: 'Chanclas', desc: 'De goma' }
+  { id: 'banador', Icon: IconWaves, label: 'Bañador', desc: 'Deportivo' },
+  { id: 'toalla', Icon: IconDroplets, label: 'Toalla', desc: 'O Albornoz' },
+  { id: 'gafas', Icon: IconShield, label: 'Gafas', desc: 'Ajustadas' },
+  { id: 'gorro', Icon: IconUser, label: 'Gorro', desc: 'Silicona/Lycra' },
+  { id: 'chanclas', Icon: IconCheckCircle, label: 'Chanclas', desc: 'De goma' }
 ];
 
 const RECOGIDA_ETAPAS = [
   {
     id: 'infantil',
-    label: '👶 Infantil',
+    label: 'Infantil',
     badge: 'Recogida directa en aula',
     color: 'from-pink-500 to-rose-600',
     pasos: [
@@ -37,7 +69,7 @@ const RECOGIDA_ETAPAS = [
   },
   {
     id: 'primaria',
-    label: '🧒 Primaria (16:15)',
+    label: 'Primaria (16:15)',
     badge: 'Punto de encuentro: Portón Azul',
     color: 'from-blue-600 to-indigo-700',
     pasos: [
@@ -48,7 +80,7 @@ const RECOGIDA_ETAPAS = [
   },
   {
     id: 'resto',
-    label: '🕓 Resto de horarios',
+    label: 'Resto de horarios',
     badge: 'Acceso directo a piscina',
     color: 'from-cyan-600 to-teal-700',
     pasos: [
@@ -59,7 +91,7 @@ const RECOGIDA_ETAPAS = [
   },
   {
     id: 'ampliacion',
-    label: '🕰️ Ampliación',
+    label: 'Ampliación',
     badge: 'En caso de retraso en recogida',
     color: 'from-amber-500 to-orange-600',
     pasos: [
@@ -73,84 +105,84 @@ const RECOGIDA_ETAPAS = [
 const FAQ_DATA = [
   {
     categoria: 'accesos',
-    catLabel: '📍 Accesos y Recogidas',
+    catLabel: 'Accesos y Recogidas',
     color: 'text-blue-600',
     q: '¿Dónde se recoge a los alumnos al finalizar la clase?',
     a: 'La recogida se realiza en la puerta de las instalaciones de la piscina. Podrá acceder por el Portón Azul hasta las 18:30. A partir de esa hora, el acceso se realizará exclusivamente por la puerta del parking.'
   },
   {
     categoria: 'accesos',
-    catLabel: '📍 Accesos y Recogidas',
+    catLabel: 'Accesos y Recogidas',
     color: 'text-blue-600',
     q: '¿Por dónde entran y salen los alumnos a partir de las 18:30?',
     a: 'El acceso principal al colegio se cierra. La entrada y salida se realiza exclusivamente por la puerta que está al final del parking del colegio. Pueden consultar el mapa ampliable en esta misma pestaña.'
   },
   {
     categoria: 'accesos',
-    catLabel: '📍 Accesos y Recogidas',
+    catLabel: 'Accesos y Recogidas',
     color: 'text-blue-600',
     q: '¿Cómo es la recogida de los alumnos de Infantil?',
     a: 'Para los alumnos de Infantil que terminan su clase escolar, los monitores los recogen directamente en su aula, les ayudan en vestuario y los entregan vestidos a sus familias.'
   },
   {
     categoria: 'accesos',
-    catLabel: '📍 Accesos y Recogidas',
+    catLabel: 'Accesos y Recogidas',
     color: 'text-blue-600',
     q: '¿Pueden entrar los padres a los vestuarios?',
     a: 'Siguiendo la normativa de autonomía y seguridad, el acceso de adultos a vestuarios está limitado. Los alumnos de Primaria deben cambiarse solos para fomentar su independencia. En Infantil, se permite asistencia mínima si es estrictamente necesario.'
   },
   {
     categoria: 'pagos',
-    catLabel: '💳 Inscripciones y Pagos',
+    catLabel: 'Inscripciones y Pagos',
     color: 'text-orange-600',
     q: '¿Cómo me doy de baja en la actividad?',
     a: 'Las bajas deben comunicarse antes del día 25 del mes anterior al que se desea hacer efectiva la baja. La baja se tramita directamente desde el área privada de cada usuario.'
   },
   {
     categoria: 'pagos',
-    catLabel: '💳 Inscripciones y Pagos',
+    catLabel: 'Inscripciones y Pagos',
     color: 'text-orange-600',
     q: '¿Qué pasa si devuelvo un recibo mensual?',
     a: 'La devolución de un recibo genera gastos bancarios que deberán ser abonados por la familia. Si el impago persiste, el alumno perderá la plaza automáticamente.'
   },
   {
     categoria: 'pagos',
-    catLabel: '💳 Inscripciones y Pagos',
+    catLabel: 'Inscripciones y Pagos',
     color: 'text-orange-600',
     q: '¿Hay que pagar matrícula cada año?',
     a: 'No, no hay matrícula anual.'
   },
   {
     categoria: 'clases',
-    catLabel: '🏊‍♂️ Sobre las Clases',
+    catLabel: 'Sobre las Clases',
     color: 'text-emerald-600',
     q: '¿Cuál es el número máximo de alumnos por grupo y qué horarios hay disponibles?',
     a: "Puedes consultar el detalle actualizado de horarios, días de clase y ratios por monitor en la pestaña 'Actividades' (tanto en tarjetas como en la parrilla semanal L–V)."
   },
   {
     categoria: 'clases',
-    catLabel: '🏊‍♂️ Sobre las Clases',
+    catLabel: 'Sobre las Clases',
     color: 'text-emerald-600',
     q: '¿A qué temperatura está el agua de la piscina?',
     a: 'Nuestras instalaciones son de uso deportivo, por lo que el agua se mantiene en el rango óptimo recomendado para la actividad física: entre 27 °C y 28 °C. Garantiza confort térmico sin fatiga prematura.'
   },
   {
     categoria: 'clases',
-    catLabel: '🏊‍♂️ Sobre las Clases',
+    catLabel: 'Sobre las Clases',
     color: 'text-emerald-600',
     q: '¿Necesito hacer prueba de nivel si soy nuevo?',
     a: 'Sí, todos los alumnos nuevos en actividades marcadas con prueba de nivel deben realizar una breve prueba previa para asignarles el grupo que mejor se adapte a su habilidad actual.'
   },
   {
     categoria: 'clases',
-    catLabel: '🏊‍♂️ Sobre las Clases',
+    catLabel: 'Sobre las Clases',
     color: 'text-emerald-600',
     q: '¿Qué material debe traer el alumno siempre?',
     a: 'Bañador, gorro de silicona o lycra, gafas de natación, chanclas y toalla o albornoz. Todo marcado con el nombre del alumno a ser posible.'
   },
   {
     categoria: 'clases',
-    catLabel: '🏊‍♂️ Sobre las Clases',
+    catLabel: 'Sobre las Clases',
     color: 'text-emerald-600',
     q: '¿Puedo cambiar de horario a mitad de curso?',
     a: 'Solo si hay plazas disponibles en el nivel correspondiente del nuevo horario solicitado. Deberá consultarse con el coordinador de la actividad.'
@@ -184,18 +216,15 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
   const [horariosAbiertos, setHorariosAbiertos] = useState({});
   const [highlightedActId, setHighlightedActId] = useState(null);
 
-  // Info tab states
   const [mochilaChecked, setMochilaChecked] = useState(leerMochilaGuardada);
   const [etapaRecogida, setEtapaRecogida] = useState('infantil');
   const [mapaZoomOpen, setMapaZoomOpen] = useState(false);
   const [faqQuery, setFaqQuery] = useState('');
   const [faqCat, setFaqCat] = useState('todas');
 
-  // Instalaciones tab states
   const [filtroZonaGaleria, setFiltroZonaGaleria] = useState('todas');
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
-  // Tutorial ref
   const videoRef = useRef(null);
 
   const actividadesVisibles = useMemo(
@@ -203,7 +232,6 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
     [catalogo]
   );
 
-  // Deep-link ?act=<id>
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const actId = params.get('act');
@@ -231,7 +259,6 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
     }
   }, [actividadesVisibles]);
 
-  // Persist backpack checklist
   useEffect(() => {
     try {
       window.localStorage.setItem('piscina_csb_mochila_v1', JSON.stringify(mochilaChecked));
@@ -240,7 +267,6 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
     }
   }, [mochilaChecked]);
 
-  // Keyboard navigation for Lightbox & Map Zoom
   useEffect(() => {
     if (lightboxIdx === null && !mapaZoomOpen) return undefined;
     const onKeyDown = (e) => {
@@ -263,7 +289,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       return {
         headerGrad: 'from-pink-500 to-rose-600',
         pillBg: 'bg-pink-100 text-pink-800 border-pink-200',
-        badgeText: '👶 Iniciación Infantil',
+        badgeText: 'Iniciación Infantil',
         btnBg: 'bg-pink-50 text-pink-700 border-pink-200 hover:bg-pink-600 hover:text-white',
         btnHover: 'group-hover:bg-pink-600 group-hover:text-white',
         shadowGlow: 'hover:shadow-pink-900/15 hover:border-pink-200',
@@ -274,7 +300,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       return {
         headerGrad: 'from-blue-600 to-indigo-700',
         pillBg: 'bg-blue-100 text-blue-800 border-blue-200',
-        badgeText: '🏅 Perfeccionamiento Primaria',
+        badgeText: 'Perfeccionamiento Primaria',
         btnBg: 'bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-600 hover:text-white',
         btnHover: 'group-hover:bg-blue-600 group-hover:text-white',
         shadowGlow: 'hover:shadow-blue-900/15 hover:border-blue-200',
@@ -285,7 +311,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       return {
         headerGrad: 'from-orange-500 to-red-600',
         pillBg: 'bg-orange-100 text-orange-800 border-orange-200',
-        badgeText: '🤽‍♂️ Balón y Deporte de Equipo',
+        badgeText: 'Deporte de Equipo',
         btnBg: 'bg-orange-50 text-orange-700 border-orange-200 hover:bg-orange-600 hover:text-white',
         btnHover: 'group-hover:bg-orange-600 group-hover:text-white',
         shadowGlow: 'hover:shadow-orange-900/15 hover:border-orange-200',
@@ -296,7 +322,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       return {
         headerGrad: 'from-purple-600 to-violet-700',
         pillBg: 'bg-purple-100 text-purple-800 border-purple-200',
-        badgeText: '🎓 Jóvenes y Mantenimiento',
+        badgeText: 'Jóvenes y Mantenimiento',
         btnBg: 'bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-600 hover:text-white',
         btnHover: 'group-hover:bg-purple-600 group-hover:text-white',
         shadowGlow: 'hover:shadow-purple-900/15 hover:border-purple-200',
@@ -307,7 +333,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       return {
         headerGrad: 'from-cyan-500 to-teal-600',
         pillBg: 'bg-cyan-100 text-cyan-800 border-cyan-200',
-        badgeText: '⚡ Fitness y Tono Acuático',
+        badgeText: 'Fitness Acuático',
         btnBg: 'bg-cyan-50 text-cyan-700 border-cyan-200 hover:bg-cyan-600 hover:text-white',
         btnHover: 'group-hover:bg-cyan-600 group-hover:text-white',
         shadowGlow: 'hover:shadow-cyan-900/15 hover:border-cyan-200',
@@ -318,7 +344,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       return {
         headerGrad: 'from-slate-600 to-slate-800',
         pillBg: 'bg-slate-200 text-slate-800 border-slate-300',
-        badgeText: '⏱️ Nado Libre Independiente',
+        badgeText: 'Nado Independiente',
         btnBg: 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-800 hover:text-white',
         btnHover: 'group-hover:bg-slate-800 group-hover:text-white',
         shadowGlow: 'hover:shadow-slate-900/15 hover:border-slate-300',
@@ -328,7 +354,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
     return {
       headerGrad: 'from-emerald-600 to-teal-700',
       pillBg: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-      badgeText: '🌱 Salud & Bienestar Adultos',
+      badgeText: 'Salud y Bienestar Adultos',
       btnBg: 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-600 hover:text-white',
       btnHover: 'group-hover:bg-emerald-600 group-hover:text-white',
       shadowGlow: 'hover:shadow-emerald-900/15 hover:border-emerald-200',
@@ -391,8 +417,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
           label: 'Temperatura Agua',
           val: `${temp.toFixed(1)}°C`,
           status: 'ÓPTIMO 27–28°C',
-          icon: '🌡️',
+          Icon: IconThermometer,
           color: 'text-blue-600',
+          iconBg: 'bg-blue-50 text-blue-600',
           barColor: 'from-sky-400 to-blue-600',
           pct: Math.min(100, Math.round(((temp - 24) / 6) * 100))
         },
@@ -400,8 +427,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
           label: 'Nivel de pH',
           val: ph.toFixed(1),
           status: 'EQUILIBRADO',
-          icon: '🧪',
+          Icon: IconDroplets,
           color: 'text-emerald-600',
+          iconBg: 'bg-emerald-50 text-emerald-600',
           barColor: 'from-emerald-400 to-teal-600',
           pct: 88
         },
@@ -409,8 +437,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
           label: 'Calidad del Aire',
           val: '98%',
           status: 'RENOVACIÓN ACTIVA',
-          icon: '💨',
+          Icon: IconWind,
           color: 'text-cyan-600',
+          iconBg: 'bg-cyan-50 text-cyan-600',
           barColor: 'from-cyan-400 to-sky-600',
           pct: 98
         },
@@ -418,8 +447,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
           label: 'Estado del Vaso',
           val: 'FILTRANDO',
           status: 'CICLO CONTINUO',
-          icon: '🔄',
+          Icon: IconRefresh,
           color: 'text-indigo-600',
+          iconBg: 'bg-indigo-50 text-indigo-600',
           barColor: 'from-indigo-400 to-blue-600',
           pct: 100
         }
@@ -455,7 +485,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
 
   return (
     <div className="font-sans text-gray-800 bg-slate-50 min-h-screen flex flex-col">
-      {/* HERO SECTION PREMIUM */}
+      {/* HERO SECTION */}
       <div className="relative min-h-[540px] md:min-h-[580px] flex items-center justify-center text-white bg-slate-950 overflow-hidden">
         <div className="absolute inset-0">
           <img
@@ -490,16 +520,17 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
           {/* 4 PILLS DE CONFIANZA */}
           <div className="flex flex-wrap justify-center gap-2 mb-7 max-w-3xl">
             {[
-              '🌡️ Agua climatizada 27–28 °C',
-              '👥 Grupos reducidos',
-              '💳 Sin matrícula anual',
-              '👶 Monitor dentro del agua en Infantil'
-            ].map((pill) => (
+              { Icon: IconThermometer, label: 'Agua climatizada 27–28 °C' },
+              { Icon: IconUsers, label: 'Grupos reducidos' },
+              { Icon: IconCreditCard, label: 'Sin matrícula anual' },
+              { Icon: IconShield, label: 'Monitor dentro del agua en Infantil' }
+            ].map(({ Icon, label }) => (
               <span
-                key={pill}
-                className="px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white/95 shadow-sm"
+                key={label}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-bold text-white/95 shadow-sm"
               >
-                {pill}
+                <Icon className="w-3.5 h-3.5 text-sky-200" />
+                <span>{label}</span>
               </span>
             ))}
           </div>
@@ -526,9 +557,10 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }, 80);
               }}
-              className="bg-white/15 backdrop-blur-md text-white border border-white/30 px-6 py-3.5 rounded-full font-bold text-sm md:text-base hover:bg-white/25 transition shadow-lg"
+              className="bg-white/15 backdrop-blur-md text-white border border-white/30 px-6 py-3.5 rounded-full font-bold text-sm md:text-base hover:bg-white/25 transition shadow-lg inline-flex items-center gap-2"
             >
-              🔎 Encontrar mi grupo
+              <IconSearch className="w-4 h-4" />
+              <span>Encontrar mi grupo</span>
             </button>
           </div>
         </div>
@@ -546,25 +578,25 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
         <div className="max-w-4xl mx-auto px-3 py-2.5">
           <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl">
             {[
-              { id: 'actividades', icon: '🏊', label: 'Actividades' },
-              { id: 'info', icon: 'ℹ️', label: 'Info' },
-              { id: 'instalaciones', icon: '🏟️', label: 'Instalaciones' },
-              { id: 'tutorial', icon: '🎬', label: 'Tutorial' }
-            ].map((item) => {
-              const active = tab === item.id;
+              { id: 'actividades', Icon: IconWaves, label: 'Actividades' },
+              { id: 'info', Icon: IconInfo, label: 'Info' },
+              { id: 'instalaciones', Icon: IconBuilding, label: 'Instalaciones' },
+              { id: 'tutorial', Icon: IconPlay, label: 'Tutorial' }
+            ].map(({ id, Icon, label }) => {
+              const active = tab === id;
               return (
                 <button
-                  key={item.id}
+                  key={id}
                   type="button"
-                  onClick={() => setTab(item.id)}
+                  onClick={() => setTab(id)}
                   className={`py-2.5 px-2 rounded-xl font-black text-[11px] sm:text-xs uppercase tracking-wide transition-all flex items-center justify-center gap-1.5 ${
                     active
                       ? 'bg-blue-600 text-white shadow-md shadow-blue-600/25'
                       : 'text-slate-600 hover:text-blue-700 hover:bg-white/70'
                   }`}
                 >
-                  <span className="text-sm sm:text-base">{item.icon}</span>
-                  <span className="truncate">{item.label}</span>
+                  <Icon className="w-4 h-4" />
+                  <span className="truncate">{label}</span>
                 </button>
               );
             })}
@@ -576,12 +608,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
       <div className="flex-1 bg-slate-50 py-8 md:py-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
 
-          {/* ==========================================
-              PESTAÑA 1: ACTIVIDADES
-          ========================================== */}
+          {/* PESTAÑA 1: ACTIVIDADES */}
           {tab === 'actividades' && (
             <div className="flex flex-col animate-fade-in w-full space-y-8">
-              {/* BUSCADOR INTELIGENTE DE GRUPO */}
               <div
                 id="recomendador"
                 className="scroll-mt-24 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 md:p-6"
@@ -609,7 +638,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                         }}
                         className="px-3 py-1 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold transition"
                       >
-                        ✕ Limpiar
+                        Limpiar
                       </button>
                     )}
                   </div>
@@ -671,24 +700,26 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                       <button
                         type="button"
                         onClick={() => setVistaActividades('tarjetas')}
-                        className={`py-2 rounded-lg text-xs font-black transition ${
+                        className={`py-2 rounded-lg text-xs font-black transition inline-flex items-center justify-center gap-1.5 ${
                           vistaActividades === 'tarjetas'
                             ? 'bg-slate-900 text-white shadow-sm'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
-                        🃏 Tarjetas
+                        <IconGrid className="w-3.5 h-3.5" />
+                        <span>Tarjetas</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setVistaActividades('horario')}
-                        className={`py-2 rounded-lg text-xs font-black transition ${
+                        className={`py-2 rounded-lg text-xs font-black transition inline-flex items-center justify-center gap-1.5 ${
                           vistaActividades === 'horario'
                             ? 'bg-slate-900 text-white shadow-sm'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
-                        📅 Horario L–V
+                        <IconCalendar className="w-3.5 h-3.5" />
+                        <span>Horario L–V</span>
                       </button>
                     </div>
                   </div>
@@ -698,11 +729,11 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               {/* FILTROS POR ETAPA */}
               <div className="flex flex-wrap justify-center gap-2.5">
                 {[
-                  { id: 'todos', label: '🌟 Todas', color: 'bg-slate-900' },
-                  { id: 'infantil', label: '👶 Infantil', color: 'bg-pink-500' },
-                  { id: 'primaria', label: '👦 Primaria', color: 'bg-blue-600' },
-                  { id: 'secundaria', label: '🎓 ESO/Bach', color: 'bg-purple-600' },
-                  { id: 'adultos', label: '👨‍👩‍👧 Adultos', color: 'bg-emerald-600' }
+                  { id: 'todos', label: 'Todas', color: 'bg-slate-900' },
+                  { id: 'infantil', label: 'Infantil', color: 'bg-pink-500' },
+                  { id: 'primaria', label: 'Primaria', color: 'bg-blue-600' },
+                  { id: 'secundaria', label: 'ESO / Bach', color: 'bg-purple-600' },
+                  { id: 'adultos', label: 'Adultos', color: 'bg-emerald-600' }
                 ].map((boton) => (
                   <button
                     key={boton.id}
@@ -714,7 +745,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                     className={`px-4 py-2 rounded-full font-black text-xs uppercase tracking-wider transition-all duration-200 ${
                       filtroEtapa === boton.id && !cursoSeleccionado
                         ? `${boton.color} text-white shadow-md scale-105`
-                        : 'bg-white text-slate-500 hover:bg-slate-100 border border-slate-200'
+                        : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
                     }`}
                   >
                     {boton.label}
@@ -725,7 +756,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               {/* SIN RESULTADOS */}
               {actividadesFiltradas.length === 0 && (
                 <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-3">
-                  <div className="text-4xl">🔎</div>
+                  <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mx-auto">
+                    <IconSearch className="w-6 h-6" />
+                  </div>
                   <h3 className="text-lg font-black text-slate-800">No hay actividades con esa combinación</h3>
                   <p className="text-sm text-slate-500">
                     Por ejemplo, Chapoteo Infantil solo tiene modalidad de 1 día/semana. Prueba a quitar algún filtro.
@@ -747,11 +780,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               {/* MODO PARRILLA SEMANAL L–V */}
               {vistaActividades === 'horario' && actividadesFiltradas.length > 0 && (
                 <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                    <p className="text-xs font-bold text-slate-500">
-                      Pulsa en cualquier franja para ver su tarjeta completa y reservar plaza.
-                    </p>
-                  </div>
+                  <p className="text-xs font-bold text-slate-500 px-1">
+                    Pulsa en cualquier franja para ver su tarjeta completa y reservar plaza.
+                  </p>
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
                     {parrillaSemanal.map((col) => (
                       <div key={col.dia} className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
@@ -782,14 +813,16 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                                     )}
                                   </div>
                                   <div className="text-xs font-extrabold text-slate-800 leading-snug group-hover:text-blue-700">
-                                    {b.nombre}
+                                    {limpiarEmojisTexto(b.nombre)}
                                   </div>
                                   <div className="mt-2 flex items-center justify-between gap-1">
                                     <span className={`text-[10px] font-black px-2 py-0.5 rounded-full border ${theme.pillBg}`}>
                                       {b.precioResumen}
                                     </span>
                                     {b.requierePrueba && (
-                                      <span className="text-[9px] font-black text-red-600">🎯 Prueba</span>
+                                      <span className="inline-flex items-center gap-1 text-[9px] font-black text-red-600 uppercase">
+                                        <IconTarget className="w-3 h-3" /> Prueba
+                                      </span>
                                     )}
                                   </div>
                                 </button>
@@ -803,7 +836,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 </div>
               )}
 
-              {/* MODO TARJETAS PREMIUM */}
+              {/* MODO TARJETAS */}
               {vistaActividades === 'tarjetas' && actividadesFiltradas.length > 0 && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                   {actividadesFiltradas.map((act) => {
@@ -823,6 +856,13 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                         ? 'Cuota 2 días / mes'
                         : 'Cuota mensual';
                     const abierto = Boolean(horariosAbiertos[act.id]);
+                    const nombreLimpio = limpiarEmojisTexto(act.nombre);
+                    const descripcionLimpia = String(act.descripcion || '')
+                      .split('\n')
+                      .map((l) => limpiarEmojisTexto(l))
+                      .join('\n')
+                      .replace(/\n{3,}/g, '\n\n')
+                      .trim();
 
                     return (
                       <div
@@ -844,28 +884,28 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                               {theme.badgeText}
                             </span>
                             <span className="text-[10px] font-black text-white/90 bg-black/20 px-2.5 py-1 rounded-lg opacity-80 group-hover:opacity-100 transition">
-                              ENTRAR ➔
+                              ENTRAR →
                             </span>
                           </div>
                           <h3 className="text-white font-black text-lg uppercase tracking-tight leading-tight">
-                            {act.nombre}
+                            {nombreLimpio}
                           </h3>
 
                           <div className="flex flex-wrap gap-1.5 mt-3.5">
-                            <span className="bg-white/20 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-lg border border-white/15 font-mono font-bold">
-                              📅 {act.diasResumen}
+                            <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-lg border border-white/15 font-mono font-bold">
+                              <IconCalendar className="w-3 h-3" /> {act.diasResumen}
                             </span>
                             {duracion && (
-                              <span className="bg-white/20 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-lg border border-white/15 font-bold">
-                                ⏱️ {duracion}
+                              <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-lg border border-white/15 font-bold">
+                                <IconClock className="w-3 h-3" /> {duracion}
                               </span>
                             )}
-                            <span className="bg-white/20 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-lg font-bold border border-white/15">
-                              👥 Máx. {act.alumnosMax}
+                            <span className="inline-flex items-center gap-1 bg-white/20 backdrop-blur-sm text-white text-[10px] px-2.5 py-1 rounded-lg font-bold border border-white/15">
+                              <IconUsers className="w-3 h-3" /> Máx. {act.alumnosMax}
                             </span>
                             {act.requierePrueba && (
-                              <span className="bg-red-500 text-white text-[10px] px-2.5 py-1 rounded-lg font-black shadow-sm whitespace-nowrap">
-                                🎯 Requiere Prueba
+                              <span className="inline-flex items-center gap-1 bg-red-500 text-white text-[10px] px-2.5 py-1 rounded-lg font-black shadow-sm whitespace-nowrap">
+                                <IconTarget className="w-3 h-3" /> Requiere Prueba
                               </span>
                             )}
                           </div>
@@ -873,10 +913,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
 
                         <div className="p-5 flex-1 flex flex-col">
                           <p className="text-slate-600 text-sm mb-4 flex-1 whitespace-pre-line leading-relaxed text-left font-medium">
-                            {act.descripcion}
+                            {descripcionLimpia}
                           </p>
 
-                          {/* DESPLEGABLE DE HORARIOS EXACTOS */}
                           {Array.isArray(act.opciones) && act.opciones.length > 0 && (
                             <div className="mb-4" onClick={(e) => e.stopPropagation()}>
                               <button
@@ -884,7 +923,10 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                                 onClick={() => setHorariosAbiertos((prev) => ({ ...prev, [act.id]: !prev[act.id] }))}
                                 className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 text-xs font-extrabold text-slate-700 transition"
                               >
-                                <span>🕐 Ver {act.opciones.length} turnos y tarifas exactas</span>
+                                <span className="inline-flex items-center gap-1.5">
+                                  <IconClock className="w-3.5 h-3.5 text-slate-500" />
+                                  Ver {act.opciones.length} turnos y tarifas exactas
+                                </span>
                                 <span className={`transition-transform ${abierto ? 'rotate-180' : ''}`}>▾</span>
                               </button>
                               {abierto && (
@@ -904,13 +946,12 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                           )}
 
                           {act.aviso && (
-                            <div className="bg-amber-50 border border-amber-200/80 p-3 rounded-xl text-xs text-amber-900 mb-4 font-semibold flex gap-2 text-left">
-                              <span>⚠️</span>
-                              <span>{act.aviso}</span>
+                            <div className="bg-amber-50 border border-amber-200/80 p-3 rounded-xl text-xs text-amber-900 mb-4 font-semibold flex items-start gap-2 text-left">
+                              <IconAlert className="w-4 h-4 text-amber-600 mt-0.5" />
+                              <span>{limpiarEmojisTexto(act.aviso)}</span>
                             </div>
                           )}
 
-                          {/* SELECTOR INTERACTIVO 1 DÍA / PACK 2 DÍAS */}
                           {tieneDobleTarifa && (
                             <div
                               className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-3"
@@ -932,7 +973,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                                   modoTarifa === '2dias' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
                                 }`}
                               >
-                                ⭐ 2 días ({precios.precio2Dias})
+                                2 días ({precios.precio2Dias})
                               </button>
                             </div>
                           )}
@@ -959,27 +1000,28 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                               onClick={async (e) => {
                                 e.stopPropagation();
                                 const urlCompartir = `${window.location.origin}${window.location.pathname}?act=${act.id}`;
-                                const textoCompartir = `¡Mira la actividad de natación "${act.nombre}" del Colegio San Buenaventura! 🏊‍♂️✨`;
+                                const textoCompartir = `Actividad de natación "${nombreLimpio}" — Colegio San Buenaventura`;
 
                                 if (navigator.share) {
                                   try {
                                     await navigator.share({
-                                      title: act.nombre,
+                                      title: nombreLimpio,
                                       text: textoCompartir,
                                       url: urlCompartir
                                     });
-                                    showToast('¡Compartido con éxito! 🚀', 'success');
+                                    showToast('Enlace compartido correctamente.', 'success');
                                   } catch (err) {
                                     if (err.name !== 'AbortError') console.error(err);
                                   }
                                 } else {
-                                  await copiarTexto(urlCompartir, '📋 ¡Enlace copiado! Listo para compartir.');
+                                  await copiarTexto(urlCompartir, 'Enlace copiado al portapapeles.');
                                 }
                               }}
-                              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center justify-center gap-1 text-[11px] font-black"
+                              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors flex items-center justify-center"
                               title="Compartir enlace directo"
+                              aria-label="Compartir enlace directo"
                             >
-                              🔗
+                              <IconShare className="w-4 h-4" />
                             </button>
                           </div>
                         </div>
@@ -991,32 +1033,29 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
             </div>
           )}
 
-          {/* ==========================================
-              PESTAÑA 2: INFORMACIÓN INTERACTIVA
-          ========================================== */}
+          {/* PESTAÑA 2: INFORMACIÓN INTERACTIVA */}
           {tab === 'info' && (
             <div className="space-y-8 animate-fade-in">
-              {/* NAVEGACIÓN RÁPIDA */}
               <div className="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm max-w-4xl mx-auto">
                 <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.25em] mb-4 text-center">
                   Acceso Rápido
                 </p>
                 <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
                   {[
-                    { href: '#material', icon: '🎒', label: 'Mochila' },
-                    { href: '#recogida', icon: '🚶', label: 'Recogida' },
-                    { href: '#mapa', icon: '🗺️', label: 'Mapa' },
-                    { href: '#normativa', icon: '📅', label: 'Normas' },
-                    { href: '#faq', icon: '🤔', label: 'Dudas' },
-                    { href: '#contacto', icon: '📞', label: 'Contacto' }
-                  ].map((nav) => (
+                    { href: '#material', Icon: IconBackpack, label: 'Mochila' },
+                    { href: '#recogida', Icon: IconUsers, label: 'Recogida' },
+                    { href: '#mapa', Icon: IconMap, label: 'Mapa' },
+                    { href: '#normativa', Icon: IconCalendar, label: 'Normas' },
+                    { href: '#faq', Icon: IconHelp, label: 'Dudas' },
+                    { href: '#contacto', Icon: IconPhone, label: 'Contacto' }
+                  ].map(({ href, Icon, label }) => (
                     <a
-                      key={nav.href}
-                      href={nav.href}
-                      className="flex flex-col items-center justify-center gap-1.5 p-3 bg-slate-50 hover:bg-blue-50 rounded-2xl border border-slate-100 hover:border-blue-200 text-slate-700 hover:text-blue-700 transition-all"
+                      key={href}
+                      href={href}
+                      className="flex flex-col items-center justify-center gap-2 p-3 bg-slate-50 hover:bg-blue-50 rounded-2xl border border-slate-100 hover:border-blue-200 text-slate-700 hover:text-blue-700 transition-all"
                     >
-                      <span className="text-xl">{nav.icon}</span>
-                      <span className="font-black text-[10px] uppercase tracking-wider">{nav.label}</span>
+                      <Icon className="w-5 h-5" />
+                      <span className="font-black text-[10px] uppercase tracking-wider">{label}</span>
                     </a>
                   ))}
                 </div>
@@ -1026,15 +1065,17 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               <div id="material" className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden scroll-mt-24">
                 <div className="bg-gradient-to-r from-blue-700 to-cyan-600 p-5 text-white flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">🎒</span>
+                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                      <IconBackpack className="w-5 h-5" />
+                    </div>
                     <div>
                       <h3 className="font-black uppercase tracking-wider text-sm">Prepara la Mochila (Checklist)</h3>
-                      <p className="text-blue-100 text-xs">Toca cada prenda para marcarla antes de salir de casa</p>
+                      <p className="text-blue-100 text-xs">Marca cada prenda antes de salir de casa</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-black">
-                      {mochilaChecked.length}/{MOCHILA_ITEMS.length} {progresoMochila === 100 ? '¡Listos!' : ''}
+                      {mochilaChecked.length}/{MOCHILA_ITEMS.length} {progresoMochila === 100 ? '· Completo' : ''}
                     </span>
                     {mochilaChecked.length > 0 && (
                       <button
@@ -1056,40 +1097,44 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 </div>
 
                 <div className="p-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
-                  {MOCHILA_ITEMS.map((item) => {
-                    const checked = mochilaChecked.includes(item.id);
+                  {MOCHILA_ITEMS.map(({ id, Icon, label, desc }) => {
+                    const checked = mochilaChecked.includes(id);
                     return (
                       <button
-                        key={item.id}
+                        key={id}
                         type="button"
-                        onClick={() => toggleMochilaItem(item.id)}
+                        onClick={() => toggleMochilaItem(id)}
                         className={`group p-4 rounded-2xl border-2 transition-all duration-200 flex flex-col items-center relative ${
                           checked
                             ? 'border-emerald-400 bg-emerald-50/70 shadow-sm'
                             : 'border-slate-100 bg-slate-50/50 hover:bg-blue-50/50 hover:border-blue-200'
                         }`}
                       >
-                        <span className={`absolute top-2.5 right-2.5 w-5 h-5 rounded-full text-[11px] font-black flex items-center justify-center ${
+                        <span className={`absolute top-2.5 right-2.5 w-5 h-5 rounded-full flex items-center justify-center ${
                           checked ? 'bg-emerald-500 text-white' : 'bg-white border border-slate-300 text-transparent'
                         }`}>
-                          ✓
+                          <IconCheck className="w-3 h-3" />
                         </span>
-                        <div className="w-14 h-14 bg-white rounded-full flex items-center justify-center text-3xl shadow-sm group-hover:scale-110 transition-transform mb-2.5">
-                          {item.icon}
+                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform mb-2.5 ${
+                          checked ? 'bg-emerald-600 text-white' : 'bg-white text-blue-700 border border-slate-100'
+                        }`}>
+                          <Icon className="w-6 h-6" />
                         </div>
                         <span className={`font-black text-xs uppercase tracking-wide ${checked ? 'text-emerald-900 line-through' : 'text-slate-800'}`}>
-                          {item.label}
+                          {label}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">{item.desc}</span>
+                        <span className="text-[10px] text-slate-500 font-bold uppercase mt-0.5">{desc}</span>
                       </button>
                     );
                   })}
                 </div>
 
                 <div className="bg-slate-50 px-6 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="text-slate-500 font-semibold">✨ Recuerda marcar todo con el nombre y ducharse antes de entrar al agua.</span>
+                  <span className="text-slate-500 font-semibold">Recuerda marcar todo con el nombre y ducharse antes de entrar al agua.</span>
                   {progresoMochila === 100 && (
-                    <span className="font-black text-emerald-700">🎉 ¡Mochila completa! ¡Al agua patos!</span>
+                    <span className="font-black text-emerald-700 inline-flex items-center gap-1">
+                      <IconCheckCircle className="w-4 h-4" /> Mochila completa
+                    </span>
                   )}
                 </div>
               </div>
@@ -1141,15 +1186,17 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               <div id="mapa" className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80 scroll-mt-24 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">🗺️ Mapa de Accesos</h3>
+                    <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
+                      <IconMap className="w-5 h-5 text-blue-600" /> Mapa de Accesos
+                    </h3>
                     <p className="text-xs text-slate-500">Toca el plano para ampliarlo a pantalla completa.</p>
                   </div>
                   <div className="flex flex-wrap gap-2 text-[11px] font-bold">
-                    <span className="px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
-                      🔵 Portón Azul: hasta 18:30
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+                      <span className="w-2 h-2 rounded-full bg-blue-600" /> Portón Azul: hasta 18:30
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                      🚗 Puerta Parking: desde 18:30
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                      <span className="w-2 h-2 rounded-full bg-slate-600" /> Puerta Parking: desde 18:30
                     </span>
                   </div>
                 </div>
@@ -1165,8 +1212,8 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                     className="max-h-[460px] object-contain rounded-xl shadow-sm group-hover:scale-[1.02] transition-transform duration-300"
                     alt="Mapa de accesos a la piscina"
                   />
-                  <span className="absolute bottom-4 right-4 px-3.5 py-2 rounded-xl bg-slate-900/85 text-white text-xs font-black backdrop-blur-sm shadow-lg">
-                    🔍 Ampliar mapa
+                  <span className="absolute bottom-4 right-4 px-3.5 py-2 rounded-xl bg-slate-900/85 text-white text-xs font-black backdrop-blur-sm shadow-lg inline-flex items-center gap-1.5">
+                    <IconZoomIn className="w-4 h-4" /> Ampliar mapa
                   </span>
                 </button>
               </div>
@@ -1175,7 +1222,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               <div id="normativa" className="bg-white rounded-3xl shadow-sm border border-amber-200/70 overflow-hidden scroll-mt-24">
                 <div className="bg-gradient-to-r from-amber-600 to-orange-500 p-5 text-white">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">📅</span>
+                    <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center">
+                      <IconCalendar className="w-5 h-5" />
+                    </div>
                     <div>
                       <h3 className="font-black uppercase tracking-wider text-sm">Calendario Administrativo</h3>
                       <p className="text-amber-100 text-[11px] font-medium">NORMAS DE INSCRIPCIÓN Y CANCELACIÓN</p>
@@ -1199,8 +1248,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                         <span className="text-2xl font-black text-amber-950 leading-none mt-1">Día 25</span>
                       </div>
                     </div>
-                    <p className="mt-4 text-xs text-amber-800 font-bold bg-amber-50 p-3 rounded-xl border border-amber-100">
-                      ⚠️ Comunicaciones posteriores al día 25 implican el cobro de la siguiente mensualidad completa.
+                    <p className="mt-4 text-xs text-amber-800 font-bold bg-amber-50 p-3 rounded-xl border border-amber-100 flex items-center gap-2">
+                      <IconAlert className="w-4 h-4 text-amber-600" />
+                      <span>Comunicaciones posteriores al día 25 implican el cobro de la siguiente mensualidad completa.</span>
                     </p>
                   </div>
 
@@ -1230,7 +1280,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               <div id="faq" className="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden scroll-mt-24">
                 <div className="bg-gradient-to-r from-slate-900 to-slate-800 p-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="text-2xl">🤔</span>
+                    <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+                      <IconHelp className="w-5 h-5" />
+                    </div>
                     <div>
                       <h3 className="font-black uppercase tracking-wider text-sm">Preguntas Frecuentes</h3>
                       <p className="text-slate-300 text-xs">Busca cualquier duda en un segundo</p>
@@ -1243,19 +1295,22 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
 
                 <div className="p-6 space-y-5">
                   <div className="flex flex-col md:flex-row gap-3">
-                    <input
-                      type="search"
-                      value={faqQuery}
-                      onChange={(e) => setFaqQuery(e.target.value)}
-                      placeholder="🔎 Escribe una palabra clave (ej. baja, vestuario, temperatura, recibo)..."
-                      className="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-medium focus:border-blue-500 focus:outline-none"
-                    />
+                    <div className="relative flex-1">
+                      <IconSearch className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="search"
+                        value={faqQuery}
+                        onChange={(e) => setFaqQuery(e.target.value)}
+                        placeholder="Escribe una palabra clave (ej. baja, vestuario, temperatura, recibo)..."
+                        className="w-full rounded-xl border border-slate-300 pl-10 pr-4 py-2.5 text-sm font-medium focus:border-blue-500 focus:outline-none"
+                      />
+                    </div>
                     <div className="flex flex-wrap gap-1.5">
                       {[
                         { id: 'todas', label: 'Todas' },
-                        { id: 'accesos', label: '📍 Accesos' },
-                        { id: 'pagos', label: '💳 Pagos' },
-                        { id: 'clases', label: '🏊‍♂️ Clases' }
+                        { id: 'accesos', label: 'Accesos' },
+                        { id: 'pagos', label: 'Pagos' },
+                        { id: 'clases', label: 'Clases' }
                       ].map((c) => (
                         <button
                           key={c.id}
@@ -1286,7 +1341,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                               </span>
                               <span className="text-sm font-bold text-slate-800 leading-snug">{item.q}</span>
                             </div>
-                            <span className="text-blue-600 transition-transform group-open:rotate-180 shrink-0">▼</span>
+                            <span className="text-blue-600 transition-transform group-open:rotate-180 shrink-0">▾</span>
                           </summary>
                           <div className="p-4 bg-white text-sm text-slate-600 leading-relaxed border-t border-slate-100 text-left">
                             {item.a}
@@ -1302,12 +1357,14 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
               <div id="contacto" className="grid md:grid-cols-2 gap-6 pt-2 scroll-mt-24">
                 <div className="bg-white border-l-4 border-blue-600 rounded-3xl p-6 shadow-sm border border-slate-200/70">
                   <h3 className="text-lg font-black text-blue-950 mb-5 flex items-center gap-2 uppercase tracking-tight">
-                    📞 Contacto y Redes
+                    <IconPhone className="w-5 h-5 text-blue-600" /> Contacto y Redes
                   </h3>
 
                   <div className="space-y-5">
                     <div className="flex items-center gap-4">
-                      <div className="bg-blue-100 w-12 h-12 flex items-center justify-center rounded-2xl text-xl shrink-0">☎️</div>
+                      <div className="bg-blue-100 text-blue-700 w-12 h-12 flex items-center justify-center rounded-2xl shrink-0">
+                        <IconPhone className="w-5 h-5" />
+                      </div>
                       <div>
                         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Secretaría General</p>
                         <a href="tel:915267161" className="text-2xl font-black text-blue-700 hover:text-blue-900 transition">
@@ -1323,7 +1380,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                         rel="noopener noreferrer"
                         className="flex items-center justify-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200/80 hover:bg-blue-50 transition group"
                       >
-                        <span className="text-lg group-hover:scale-110 transition-transform">🌐</span>
+                        <IconGlobe className="w-4 h-4 text-blue-700" />
                         <span className="text-[11px] font-black text-slate-700 uppercase">Web Colegio</span>
                       </a>
 
@@ -1339,7 +1396,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                           }
                         }}
                       >
-                        <svg viewBox="0 0 24 24" className="w-5 h-5 group-hover:scale-110 transition-transform">
+                        <svg viewBox="0 0 24 24" className="w-4 h-4 group-hover:scale-110 transition-transform">
                           <defs>
                             <radialGradient id="insta_final_api" r="150%" cx="30%" cy="107%">
                               <stop offset="0%" stopColor="#fdf497" />
@@ -1358,7 +1415,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                     </div>
 
                     <div className="border-t border-slate-100 pt-4 space-y-2.5">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">📧 Correos Electrónicos</p>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest inline-flex items-center gap-1.5">
+                        <IconMail className="w-3.5 h-3.5" /> Correos Electrónicos
+                      </p>
                       {[
                         'extraescolarespiscina@sanbuenaventura.org',
                         'extraescolares@sanbuenaventura.org'
@@ -1369,7 +1428,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                           </a>
                           <button
                             type="button"
-                            onClick={() => copiarTexto(email, `📋 Correo copiado: ${email}`)}
+                            onClick={() => copiarTexto(email, `Correo copiado: ${email}`)}
                             className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-black text-slate-600 hover:bg-blue-50 hover:text-blue-700 shrink-0"
                           >
                             Copiar
@@ -1383,10 +1442,12 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 <div className="bg-white border-l-4 border-emerald-600 rounded-3xl p-6 shadow-sm border border-slate-200/70 flex flex-col justify-between">
                   <div>
                     <h3 className="text-lg font-black text-emerald-950 mb-5 flex items-center gap-2 uppercase tracking-tight">
-                      📍 Ubicación
+                      <IconMapPin className="w-5 h-5 text-emerald-600" /> Ubicación
                     </h3>
                     <div className="flex items-start gap-4 mb-6">
-                      <div className="bg-emerald-100 w-12 h-12 flex items-center justify-center rounded-2xl text-2xl shrink-0">🏫</div>
+                      <div className="bg-emerald-100 text-emerald-700 w-12 h-12 flex items-center justify-center rounded-2xl shrink-0">
+                        <IconBuilding className="w-6 h-6" />
+                      </div>
                       <div>
                         <p className="font-black text-slate-900 uppercase text-sm">Colegio San Buenaventura</p>
                         <p className="text-sm font-medium text-slate-600 mt-1 leading-relaxed">
@@ -1403,19 +1464,16 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                     rel="noopener noreferrer"
                     className="flex items-center justify-center gap-2 w-full bg-slate-900 text-white font-black py-3.5 rounded-2xl hover:bg-emerald-700 transition shadow-lg uppercase tracking-wider text-xs"
                   >
-                    🗺️ Cómo llegar en Google Maps →
+                    <IconMapPin className="w-4 h-4" /> Cómo llegar en Google Maps →
                   </a>
                 </div>
               </div>
             </div>
           )}
 
-          {/* ==========================================
-              PESTAÑA 3: INSTALACIONES PREMIUM
-          ========================================== */}
+          {/* PESTAÑA 3: INSTALACIONES */}
           {tab === 'instalaciones' && (
             <div className="flex flex-col animate-fade-in w-full space-y-10">
-              {/* PANEL DE PARÁMETROS DEL VASO */}
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -1436,19 +1494,21 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {poolTelemetry.stats.map((item, idx) => (
+                  {poolTelemetry.stats.map(({ label, val, status, Icon, color, iconBg, barColor, pct }, idx) => (
                     <div
                       key={idx}
                       className="relative overflow-hidden bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all flex flex-col items-center text-center"
                     >
-                      <span className="text-3xl mb-2.5">{item.icon}</span>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.18em] mb-1.5">{item.label}</p>
-                      <p className={`text-2xl sm:text-3xl font-black ${item.color} leading-none mb-3`}>{item.val}</p>
+                      <div className={`w-11 h-11 rounded-2xl ${iconBg} flex items-center justify-center mb-3`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.18em] mb-1.5">{label}</p>
+                      <p className={`text-2xl sm:text-3xl font-black ${color} leading-none mb-3`}>{val}</p>
                       <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-2.5">
-                        <div className={`h-full rounded-full bg-gradient-to-r ${item.barColor}`} style={{ width: `${item.pct}%` }} />
+                        <div className={`h-full rounded-full bg-gradient-to-r ${barColor}`} style={{ width: `${pct}%` }} />
                       </div>
                       <span className="text-[9px] font-black text-slate-500 uppercase tracking-wider bg-slate-50 px-2.5 py-1 rounded-full border border-slate-100">
-                        {item.status}
+                        {status}
                       </span>
                     </div>
                   ))}
@@ -1456,16 +1516,18 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
 
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
                   {[
-                    { icon: '🏊‍♂️', titulo: 'Vaso deportivo', desc: 'Climatizado todo el curso' },
-                    { icon: '🚿', titulo: 'Vestuarios completos', desc: 'Femenino, masculino y duchas' },
-                    { icon: '🌬️', titulo: 'Deshumidificación', desc: 'Ambiente confortable en playa' },
-                    { icon: '🛡️', titulo: 'Entorno seguro', desc: 'Control de accesos del centro' }
-                  ].map((spec) => (
-                    <div key={spec.titulo} className="bg-white/80 rounded-2xl border border-slate-200/70 px-4 py-3 flex items-center gap-3">
-                      <span className="text-2xl">{spec.icon}</span>
+                    { Icon: IconWaves, titulo: 'Vaso deportivo', desc: 'Climatizado todo el curso' },
+                    { Icon: IconDroplets, titulo: 'Vestuarios completos', desc: 'Femenino, masculino y duchas' },
+                    { Icon: IconWind, titulo: 'Deshumidificación', desc: 'Ambiente confortable en playa' },
+                    { Icon: IconShield, titulo: 'Entorno seguro', desc: 'Control de accesos del centro' }
+                  ].map(({ Icon, titulo, desc }) => (
+                    <div key={titulo} className="bg-white/80 rounded-2xl border border-slate-200/70 px-4 py-3 flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
+                        <Icon className="w-4 h-4" />
+                      </div>
                       <div>
-                        <div className="text-xs font-black text-slate-800">{spec.titulo}</div>
-                        <div className="text-[11px] text-slate-500">{spec.desc}</div>
+                        <div className="text-xs font-black text-slate-800">{titulo}</div>
+                        <div className="text-[11px] text-slate-500">{desc}</div>
                       </div>
                     </div>
                   ))}
@@ -1485,9 +1547,9 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       { id: 'todas', label: `Todas (${GALERIA.length})` },
-                      { id: 'vaso', label: '🏊 Vaso' },
-                      { id: 'vestuarios', label: '🚿 Vestuarios y Duchas' },
-                      { id: 'accesos', label: '🚪 Accesos' }
+                      { id: 'vaso', label: 'Vaso' },
+                      { id: 'vestuarios', label: 'Vestuarios y Duchas' },
+                      { id: 'accesos', label: 'Accesos' }
                     ].map((z) => (
                       <button
                         key={z.id}
@@ -1530,8 +1592,8 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                             alt={foto.nombre}
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-4">
-                            <span className="px-3 py-1.5 rounded-xl bg-white/90 text-slate-900 text-xs font-black shadow">
-                              🔍 Ver en grande
+                            <span className="px-3 py-1.5 rounded-xl bg-white/90 text-slate-900 text-xs font-black shadow inline-flex items-center gap-1.5">
+                              <IconZoomIn className="w-3.5 h-3.5" /> Ver en grande
                             </span>
                           </div>
                         </div>
@@ -1550,9 +1612,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
             </div>
           )}
 
-          {/* ==========================================
-              PESTAÑA 4: TUTORIAL GUIADO
-          ========================================== */}
+          {/* PESTAÑA 4: TUTORIAL GUIADO */}
           {tab === 'tutorial' && (
             <div className="max-w-4xl mx-auto animate-fade-in space-y-8">
               <div className="text-center space-y-2">
@@ -1560,14 +1620,13 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                   Guía para familias
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
-                  📹 Cómo inscribirse en menos de 2 minutos
+                  Cómo inscribirse en menos de 2 minutos
                 </h2>
                 <p className="text-sm text-slate-500 max-w-xl mx-auto">
                   Mira el vídeo explicativo o sigue los 4 pasos de abajo para completar tu alta sin complicaciones.
                 </p>
               </div>
 
-              {/* REPRODUCTOR CINEMA CARD */}
               <div className="bg-slate-950 p-3 sm:p-4 rounded-3xl shadow-2xl border border-slate-800 overflow-hidden">
                 <video
                   ref={videoRef}
@@ -1579,29 +1638,29 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 />
               </div>
 
-              {/* 4 PASOS VISUALES */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                  { num: '01', icon: '👤', titulo: 'Crea tu cuenta', desc: 'Regístrate en el Área Privada con tu correo electrónico y datos de contacto.' },
-                  { num: '02', icon: '📝', titulo: 'Añade a tu hijo/a', desc: 'Indica curso escolar, fecha de nacimiento y autorizaciones básicas.' },
-                  { num: '03', icon: '🏊‍♂️', titulo: 'Elige turno o prueba', desc: 'Verás automáticamente los grupos compatibles y plazas disponibles.' },
-                  { num: '04', icon: '✅', titulo: 'Confirmación', desc: 'Recibirás el justificante por email y podrás gestionar todo desde tu panel.' }
-                ].map((paso) => (
-                  <div key={paso.num} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col gap-2">
+                  { num: '01', Icon: IconUser, titulo: 'Crea tu cuenta', desc: 'Regístrate en el Área Privada con tu correo electrónico y datos de contacto.' },
+                  { num: '02', Icon: IconUsers, titulo: 'Añade a tu hijo/a', desc: 'Indica curso escolar, fecha de nacimiento y autorizaciones básicas.' },
+                  { num: '03', Icon: IconWaves, titulo: 'Elige turno o prueba', desc: 'Verás automáticamente los grupos compatibles y plazas disponibles.' },
+                  { num: '04', Icon: IconCheckCircle, titulo: 'Confirmación', desc: 'Recibirás el justificante por email y podrás gestionar todo desde tu panel.' }
+                ].map(({ num, Icon, titulo, desc }) => (
+                  <div key={num} className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-2xl">{paso.icon}</span>
-                      <span className="text-xs font-black text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">{paso.num}</span>
+                      <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className="text-xs font-black text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">{num}</span>
                     </div>
-                    <h3 className="font-black text-slate-900 text-sm mt-1">{paso.titulo}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{paso.desc}</p>
+                    <h3 className="font-black text-slate-900 text-sm mt-1">{titulo}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{desc}</p>
                   </div>
                 ))}
               </div>
 
-              {/* CTA FINAL */}
               <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
                 <div className="text-center sm:text-left">
-                  <h3 className="text-lg sm:text-xl font-black">¿Todo claro? ¡Vamos al agua!</h3>
+                  <h3 className="text-lg sm:text-xl font-black">¿Todo claro? Comienza tu inscripción</h3>
                   <p className="text-xs sm:text-sm text-blue-100 mt-1">
                     Si te queda alguna duda, también puedes consultar la pestaña de Información o llamarnos.
                   </p>
@@ -1652,7 +1711,7 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
                 onClick={() => setLightboxIdx(null)}
                 className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black"
               >
-                ✕ Cerrar
+                Cerrar
               </button>
             </div>
 
@@ -1698,13 +1757,15 @@ export default function LandingPage({ setView, showToast, catalogo = OFERTA_ACTI
         >
           <div className="max-w-5xl w-full space-y-3" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between text-white">
-              <h4 className="font-black text-base">🗺️ Mapa de Accesos · Piscina CSB</h4>
+              <h4 className="font-black text-base inline-flex items-center gap-2">
+                <IconMap className="w-5 h-5 text-sky-300" /> Mapa de Accesos · Piscina CSB
+              </h4>
               <button
                 type="button"
                 onClick={() => setMapaZoomOpen(false)}
                 className="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-black"
               >
-                ✕ Cerrar
+                Cerrar
               </button>
             </div>
             <div className="bg-white rounded-2xl p-3 max-h-[82vh] overflow-auto flex justify-center">

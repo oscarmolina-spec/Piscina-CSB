@@ -15,6 +15,29 @@ import {
   formatearFechaSegura
 } from './calendarioFamilia.js';
 import {
+  IconAlert,
+  IconBarChart,
+  IconBell,
+  IconCalendar,
+  IconCheckCircle,
+  IconClock,
+  IconEdit,
+  IconFileText,
+  IconHourglass,
+  IconMail,
+  IconMegaphone,
+  IconPrinter,
+  IconShield,
+  IconTag,
+  IconTarget,
+  IconTrendingDown,
+  IconTrendingUp,
+  IconUsers,
+  IconWallet,
+  IconWaves,
+  limpiarEmojisTexto
+} from './Icons.jsx';
+import {
   CAPACIDAD_POR_HUECO,
   IMG_ESCUDO,
   LISTA_CURSOS,
@@ -1592,19 +1615,19 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
             }
           `}
         >
-            <span className="text-sm">
-  {t === 'global' && '👥'}
-  {t === 'ocupacion' && '📊'}
-  {t === 'pruebas' && '🎯'}
-  {t === 'espera' && '⏳'}
-  {t === 'prevision' && '📈'} 
-  {t === 'bajas' && '📉'}
-  {t === 'rentabilidad' && '💰'}
-  {t === 'tarjetas' && '🏷️'}
-  {t === 'equipo' && '🛡️'}
-  {t === 'avisos' && '📢'}
-  {t === 'correos' && '✉️'}
-  {t === 'mis_clases' && '🏊‍♂️'}
+            <span className="flex items-center">
+  {t === 'global' && <IconUsers className="w-4 h-4" />}
+  {t === 'ocupacion' && <IconBarChart className="w-4 h-4" />}
+  {t === 'pruebas' && <IconTarget className="w-4 h-4" />}
+  {t === 'espera' && <IconHourglass className="w-4 h-4" />}
+  {t === 'prevision' && <IconTrendingUp className="w-4 h-4" />}
+  {t === 'bajas' && <IconTrendingDown className="w-4 h-4" />}
+  {t === 'rentabilidad' && <IconWallet className="w-4 h-4" />}
+  {t === 'tarjetas' && <IconTag className="w-4 h-4" />}
+  {t === 'equipo' && <IconShield className="w-4 h-4" />}
+  {t === 'avisos' && <IconMegaphone className="w-4 h-4" />}
+  {t === 'correos' && <IconMail className="w-4 h-4" />}
+  {t === 'mis_clases' && <IconWaves className="w-4 h-4" />}
 </span>
             
 <span>
@@ -3555,9 +3578,11 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
 {tab === 'mis_clases' && (
   <div className="animate-fade-in space-y-6">
     {/* Cabecera */}
-    <div className="text-left bg-gradient-to-r from-blue-600 to-blue-400 p-6 rounded-3xl shadow-lg">
-      <h2 className="text-2xl font-black text-white uppercase tracking-tighter">🌊 Mis Clases</h2>
-      <p className="text-blue-100 text-sm font-medium">Panel de control para monitores de natación</p>
+    <div className="text-left bg-gradient-to-r from-blue-700 to-blue-500 p-6 rounded-3xl shadow-lg">
+      <h2 className="text-2xl font-black text-white uppercase tracking-tighter flex items-center gap-2.5">
+        <IconWaves className="w-6 h-6" /> Mis Clases
+      </h2>
+      <p className="text-blue-100 text-sm font-medium mt-1">Panel de control para monitores de natación</p>
     </div>
 
     {/* Lista de Grupos */}
@@ -3581,9 +3606,9 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                     <button
                       type="button"
                       onClick={() => imprimirListaAsistencia(alumnosDelGrupo, { nombre: nombreGrupo, dia: 'Grupo asignado' })}
-                      className="bg-white text-blue-700 hover:bg-blue-50 border border-blue-200 text-[10px] font-black px-2.5 py-1 rounded-lg uppercase transition-colors"
+                      className="bg-white text-blue-700 hover:bg-blue-50 border border-blue-200 text-[10px] font-black px-2.5 py-1 rounded-lg uppercase transition-colors inline-flex items-center gap-1"
                     >
-                      🖨️ Imprimir lista
+                      <IconPrinter className="w-3.5 h-3.5" /> Imprimir lista
                     </button>
                   )}
                 </div>
@@ -3600,8 +3625,8 @@ const listadoBajas = alumnos.filter(a => a.estado === 'baja_pendiente' || a.esta
                           {al.curso} {al.letra}
                           {(() => {
                             const tipoAl = al.tipo || padres[al.parentId]?.tipo;
-                            if (tipoAl === 'interno') return ' | 🏫 COLEGIO';
-                            if (tipoAl === 'externo') return ' | 🌍 EXTERNO';
+                            if (tipoAl === 'interno') return ' · COLEGIO';
+                            if (tipoAl === 'externo') return ' · EXTERNO';
                             return '';
                           })()}
                         </p>
@@ -4128,7 +4153,7 @@ const handleUpdatePassword = async () => {
         </div>
       </div>
 
-      {avisos.length > 0 && (<div className="mb-6 space-y-2">{avisos.map(aviso => (<div key={aviso.id} className="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded shadow-sm text-yellow-800 font-medium flex items-center gap-3"><span className="text-2xl">📢</span><span>{aviso.texto}</span></div>))}</div>)}
+      {avisos.length > 0 && (<div className="mb-6 space-y-2">{avisos.map(aviso => (<div key={aviso.id} className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl shadow-sm text-amber-900 font-medium flex items-center gap-3"><IconMegaphone className="w-5 h-5 text-amber-600" /><span>{aviso.texto}</span></div>))}</div>)}
 
       {(() => {
         const inscritosActivos = misHijos.filter(h => h.estado === 'inscrito' || h.estado === 'baja_pendiente');
@@ -4148,8 +4173,8 @@ const handleUpdatePassword = async () => {
             {actividadPre && (
               <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
                 <div className="text-left">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-blue-600">⭐ Actividad seleccionada desde portada</p>
-                  <p className="text-sm font-black text-blue-950">{actividadPre.nombre}</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-blue-600">Actividad seleccionada desde portada</p>
+                  <p className="text-sm font-black text-blue-950">{limpiarEmojisTexto(actividadPre.nombre)}</p>
                   <p className="text-xs text-blue-700">Pulsa «Inscribir» en el perfil de tu hijo/a (o crea uno nuevo) y la verás destacada en primer lugar.</p>
                 </div>
                 {typeof onClearActividadPreseleccionada === 'function' && (
@@ -4166,7 +4191,9 @@ const handleUpdatePassword = async () => {
             {inscritosActivos.length > 0 && (
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3 text-left">
-                  <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">👨‍👩‍👧‍👦</div>
+                  <div className="w-11 h-11 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                    <IconUsers className="w-5 h-5" />
+                  </div>
                   <div>
                     <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Resumen familiar activo</p>
                     <p className="text-sm font-black text-slate-800">
@@ -4206,24 +4233,23 @@ const estaLibre = hijo.estado === 'sin_inscripcion' || hijo.estado === 'baja_fin
 if (hijo.estado === 'inscrito') {
   if (estaAdmitido) {
       bordeColor = 'bg-green-500';
-      estadoTexto = '✅ Inscrito';
+      estadoTexto = 'Inscrito';
   } else {
       bordeColor = 'bg-yellow-400';
-      estadoTexto = '⏳ Pendiente Validación';
+      estadoTexto = 'Pendiente Validación';
   }
 } else if (hijo.estado === 'lista_espera') {
-  // 🚩 NUEVO: Color Ámbar para que el padre sepa que está en cola
   bordeColor = 'bg-amber-500'; 
-  estadoTexto = '⏳ Lista de Espera';
+  estadoTexto = 'Lista de Espera';
 } else if (hijo.estado === 'prueba_reservada') {
   bordeColor = 'bg-orange-500';
-  estadoTexto = '⏳ Prueba Pendiente';
+  estadoTexto = 'Prueba Pendiente';
 } else if (hijo.estado === 'baja_pendiente') {
   bordeColor = 'bg-red-500';
-  estadoTexto = '📉 Baja Solicitada';
+  estadoTexto = 'Baja Solicitada';
 } else if (hijo.estado === 'baja_finalizada') {
   bordeColor = 'bg-gray-600';
-  estadoTexto = '⚫ Baja Finalizada';
+  estadoTexto = 'Baja Finalizada';
 }
 
           return (
@@ -4241,7 +4267,7 @@ if (hijo.estado === 'inscrito') {
                         className="text-gray-400 hover:text-blue-600 bg-slate-50 border border-slate-100 p-1.5 rounded-full transition-all"
                         title="Editar datos básicos"
                       >
-                        ✏️
+                        <IconEdit className="w-3.5 h-3.5" />
                       </button>
                     )}
                   </h3>
@@ -4393,28 +4419,28 @@ if (hijo.estado === 'inscrito') {
                 <div className="pr-6">
                   <p className="font-black text-slate-800 text-base uppercase mb-2 tracking-tight">{hijo.actividad}</p>
                   
-                  {/* 🚀 FECHA DE INICIO CONFIRMADA EN AZUL */}
+                  {/* FECHA DE INICIO CONFIRMADA EN AZUL */}
                   {formatearFechaSegura(hijo.fechaAlta) && (
                     <div className="mb-2.5">
                       <span className="bg-blue-600 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-sm inline-flex items-center gap-1 uppercase tracking-wide">
-                        🚀 Inicio: {formatearFechaSegura(hijo.fechaAlta)}
+                        <IconCalendar className="w-3 h-3" /> Inicio: {formatearFechaSegura(hijo.fechaAlta)}
                       </span>
                     </div>
                   )}
 
                   <div className="flex flex-wrap gap-2 mb-2">
                       <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full border border-blue-200 text-[10px] font-black uppercase tracking-wide">
-                        📅 {hijo.dias}
+                        <IconCalendar className="w-3 h-3" /> {hijo.dias}
                       </span>
                       <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-800 px-2 py-0.5 rounded-full border border-amber-200 text-[10px] font-black uppercase tracking-wide">
-                        ⏰ {hijo.horario}
+                        <IconClock className="w-3 h-3" /> {hijo.horario}
                       </span>
                   </div>
                   {hijo.estado === 'baja_pendiente' && (
-                    <p className="text-red-600 font-bold text-xs mt-2.5 uppercase tracking-wide flex items-center gap-1"><span>⚠️</span> Baja efectiva a fin de mes</p>
+                    <p className="text-red-600 font-bold text-xs mt-2.5 uppercase tracking-wide flex items-center gap-1.5"><IconAlert className="w-3.5 h-3.5" /> Baja efectiva a fin de mes</p>
                   )}
                   {estaAdmitido && hijo.estado === 'inscrito' && (
-                    <p className="text-green-600 font-bold text-[10px] mt-2.5 uppercase tracking-wider flex items-center gap-1"><span>✅</span> Plaza Confirmada</p>
+                    <p className="text-green-600 font-bold text-[10px] mt-2.5 uppercase tracking-wider flex items-center gap-1.5"><IconCheckCircle className="w-3.5 h-3.5" /> Plaza Confirmada</p>
                   )}
                   <div className="mt-3 flex flex-wrap gap-2">
                     {hijo.estado === 'inscrito' && (
@@ -4423,14 +4449,14 @@ if (hijo.estado === 'inscrito') {
                         onClick={() => {
                           const ics = construirEventoClaseIcs(hijo);
                           if (ics && descargarArchivoIcs(ics, `natacion-${(hijo.nombre || 'alumno').toLowerCase().replace(/\s+/g, '-')}.ics`)) {
-                            showToast('📅 Evento semanal descargado. Ábrelo para guardarlo en tu calendario.', 'success');
+                            showToast('Evento semanal descargado. Ábrelo para guardarlo en tu calendario.', 'success');
                           } else {
                             showToast('No se pudo generar el evento de calendario para este horario.', 'warning');
                           }
                         }}
-                        className="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 text-[11px] font-black transition shadow-sm"
+                        className="px-3 py-1.5 rounded-xl bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 text-[11px] font-black transition shadow-sm inline-flex items-center gap-1.5"
                       >
-                        📅 Añadir al calendario
+                        <IconCalendar className="w-3.5 h-3.5" /> Añadir al calendario
                       </button>
                     )}
                     <button
@@ -4439,9 +4465,9 @@ if (hijo.estado === 'inscrito') {
                         const ok = abrirJustificanteAlumno(hijo, user?.email || '');
                         if (!ok) showToast('Permite las ventanas emergentes para abrir el justificante imprimible.', 'warning');
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-[11px] font-black transition shadow-sm"
+                      className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-[11px] font-black transition shadow-sm inline-flex items-center gap-1.5"
                     >
-                      📄 Justificante
+                      <IconFileText className="w-3.5 h-3.5" /> Justificante
                     </button>
                   </div>
                 </div>
@@ -4504,14 +4530,14 @@ if (hijo.estado === 'inscrito') {
             onClick={() => {
               const ics = construirEventoPruebaNivelIcs(hijo);
               if (ics && descargarArchivoIcs(ics, `prueba-nivel-${(hijo.nombre || 'alumno').toLowerCase().replace(/\s+/g, '-')}.ics`)) {
-                showToast('📅 Cita de prueba descargada para tu calendario.', 'success');
+                showToast('Cita de prueba descargada para tu calendario.', 'success');
               } else {
                 showToast('No se pudo generar la cita de calendario.', 'warning');
               }
             }}
-            className="mt-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[10px] font-black transition"
+            className="mt-2 px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 text-[10px] font-black transition inline-flex items-center gap-1"
           >
-            📅 Guardar cita en calendario
+            <IconCalendar className="w-3 h-3" /> Guardar cita en calendario
           </button>
         )}
       </div>
@@ -5132,10 +5158,10 @@ return (
         {/* Header de la actividad */}
         <div className={`p-3 border-b flex flex-wrap justify-between items-center gap-2 transition ${esPreseleccionada ? 'bg-blue-50' : 'bg-gray-50 group-hover:bg-blue-50'}`}>
             <div className="flex flex-wrap items-center gap-2">
-                <h5 className="font-bold text-blue-900 text-lg">{act.nombre}</h5>
+                <h5 className="font-bold text-blue-900 text-lg">{limpiarEmojisTexto(act.nombre)}</h5>
                 {esPreseleccionada && (
                     <span className="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wide">
-                        ⭐ Elegida en portada
+                        Elegida en portada
                     </span>
                 )}
             </div>
